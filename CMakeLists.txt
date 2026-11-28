@@ -24,6 +24,7 @@ list(TRANSFORM OQS_INC PREPEND "-I")
 
 # MISRA scope: library sources only, from M1 (CODING-STANDARD section 2)
 set(MISRA_SOURCES "")
+
 # clang-tidy cert-*: tests and M0 program
 set(TIDY_SOURCES ${CMAKE_SOURCE_DIR}/tests/test_mlkem_roundtrip.c)
 
