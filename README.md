@@ -18,6 +18,26 @@ The project has three parts:
 - a from-scratch, educational ML-KEM-768 written to be read alongside FIPS 203 ([S2](docs/SOURCES.md#s2)) (not constant-time, not for production);
 - an optional port to an RP2350-class microcontroller board, talking to a host over USB serial.
 
+## Build and run
+
+Build tools: CMake 3.25 or newer, a C11 compiler (clang or gcc), and clang-tidy (used by the lint step). Install the cryptographic libraries listed under [Dependencies](#dependencies) first.
+
+If liboqs is installed in a standard location, configure, build, test and lint in one command:
+
+```sh
+cmake --workflow --preset all
+```
+
+If liboqs is installed elsewhere, pass its install prefix once:
+
+```sh
+cmake --preset default -DCMAKE_PREFIX_PATH=/path/to/liboqs
+cmake --build --preset default
+ctest --preset default
+```
+
+The path is kept in the build cache, so `cmake --workflow --preset all` works afterwards until `build/` is deleted.
+
 ## Approach
 
 The work is specified and verified first, then implemented. The document set:
@@ -101,11 +121,11 @@ Pinned versions, re-checked at each milestone review:
 | OpenSSL | 3.5.9 (3.5 LTS) ([S7](docs/SOURCES.md#s7)) | X25519, SHA3-256, SHAKE256, RNG; native ML-KEM for interop |
 | wolfSSL | 5.9.4, built with `--enable-mlkem` ([S8](docs/SOURCES.md#s8)) | M2 interop only |
 | X-Wing draft | draft-connolly-cfrg-xwing-kem-11 ([S1](docs/SOURCES.md#s1)) | Construction and test vectors |
-| Toolchain | clang and CMake, C11 | Exact compiler versions recorded at each milestone review |
+| Toolchain | clang and CMake 3.25+, C11 | Exact compiler versions recorded at each milestone review |
 | cppcheck | 2.22.0, with the `misra.py` add-on ([S13](docs/SOURCES.md#s13)) | MISRA C:2012 static analysis |
 | clang-tidy | Recorded at each milestone review ([S14](docs/SOURCES.md#s14)) | SEI CERT C subset (`cert-*`), separate from MISRA |
 
-Build flags: `-std=c11 -Wall -Wextra -Wpedantic -Werror`. Debug builds add `-fsanitize=address,undefined`.
+Build flags: `-std=c11 -Wall -Wextra -Wpedantic -Werror`. Debug builds add `-fsanitize=address,undefined` (planned).
 
 ## Sources
 
