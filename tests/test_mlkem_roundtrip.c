@@ -19,7 +19,7 @@
 
 int main(void)
 {
-    int rc = 1; /* Assume failure until every step passes */
+    int rc = EXIT_FAILURE; /* Assume failure until every step passes */
     OQS_KEM *kem    = NULL;
     uint8_t *pk     = NULL;
     uint8_t *sk     = NULL;
@@ -88,7 +88,7 @@ int main(void)
         goto cleanup;
     }
 
-    rc = 0; /* Reached only if everything passed */
+    rc = EXIT_SUCCESS; /* Reached only if everything passed */
 
 cleanup:
     /* Free secrets (wiped first) */
