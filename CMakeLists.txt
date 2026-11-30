@@ -13,6 +13,12 @@ enable_testing()
 add_executable(test_mlkem_roundtrip tests/test_mlkem_roundtrip.c)
 target_link_libraries(test_mlkem_roundtrip PRIVATE OQS::oqs)
 add_test(NAME mlkem_roundtrip COMMAND test_mlkem_roundtrip)
+add_executable(test_mlkem_mismatch tests/test_mlkem_mismatch.c)
+target_link_libraries(test_mlkem_mismatch PRIVATE OQS::oqs)
+add_test(NAME mlkem_mismatch COMMAND test_mlkem_mismatch)
+add_executable(test_mlkem_tamper tests/test_mlkem_tamper.c)
+target_link_libraries(test_mlkem_tamper PRIVATE OQS::oqs)
+add_test(NAME mlkem_tamper COMMAND test_mlkem_tamper)
 
 # Lint targets (QUAL-06, QUAL-07)
 find_program(CPPCHECK_EXE cppcheck)
@@ -26,7 +32,10 @@ list(TRANSFORM OQS_INC PREPEND "-I")
 set(MISRA_SOURCES "")
 
 # clang-tidy cert-*: tests and M0 program
-set(TIDY_SOURCES ${CMAKE_SOURCE_DIR}/tests/test_mlkem_roundtrip.c)
+set(TIDY_SOURCES
+    ${CMAKE_SOURCE_DIR}/tests/test_mlkem_roundtrip.c
+    ${CMAKE_SOURCE_DIR}/tests/test_mlkem_mismatch.c
+    ${CMAKE_SOURCE_DIR}/tests/test_mlkem_tamper.c)
 
 if(CPPCHECK_EXE AND MISRA_SOURCES)
   file(WRITE ${CMAKE_BINARY_DIR}/misra.json

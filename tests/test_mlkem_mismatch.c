@@ -72,12 +72,12 @@ int main(void)
     }
     ss_enc = malloc(kem->length_shared_secret);
     if (ss_enc == NULL) {
-        (void)fprintf(stderr, "length_shared_secret enc malloc failed\n");
+        (void)fprintf(stderr, "length_shared_secret ss_enc malloc failed\n");
         goto cleanup;
     }
     ss_dec = malloc(kem->length_shared_secret);
     if (ss_dec == NULL) {
-        (void)fprintf(stderr, "length_shared_secret dec malloc failed\n");
+        (void)fprintf(stderr, "length_shared_secret ss_dec malloc failed\n");
         goto cleanup;
     }
 
@@ -94,14 +94,15 @@ int main(void)
         (void)fprintf(stderr, "encaps failed\n");
         goto cleanup;
     }
+    /* Implicit rejection: decaps succeds even with a wrong shared secret */
     if (OQS_KEM_decaps(kem, ss_dec, ct, sk_b) != OQS_SUCCESS) {
         (void)fprintf(stderr, "decaps failed\n");
         goto cleanup;
     }
-    /* Implicit rejection: wrong key still succeeds, secret must differ */
+    /* ...but secrets must differ */
     if (OQS_MEM_secure_bcmp(ss_enc, ss_dec, kem->length_shared_secret) == 0) {
         (void)fprintf(stderr,
-                "shared secrets matched with the wrong key and fail\n");
+                "shared secrets matched with the wrong key\n");
         goto cleanup;
     }
     rc = EXIT_SUCCESS; /* Reached only if everything passed */
@@ -119,6 +120,6 @@ cleanup:
     free(pk_b);
     free(ct);
     OQS_KEM_free(kem);
-    return rc;
 
+    return rc;
 }

@@ -61,12 +61,12 @@ int main(void)
     }
     ss_enc = malloc(kem->length_shared_secret);
     if (ss_enc == NULL) {
-        (void)fprintf(stderr, "length_shared_secret malloc failed\n");
+        (void)fprintf(stderr, "length_shared_secret ss_enc malloc failed\n");
         goto cleanup;
     }
     ss_dec = malloc(kem->length_shared_secret);
     if (ss_dec == NULL) {
-        (void)fprintf(stderr, "length_shared_secret malloc failed\n");
+        (void)fprintf(stderr, "length_shared_secret ss_dec malloc failed\n");
         goto cleanup;
     }
 
