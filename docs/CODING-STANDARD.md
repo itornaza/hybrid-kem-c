@@ -79,6 +79,19 @@ Every `.c` and `.h` file starts with this block comment. A blank comment line fo
 
 The SPDX line (SPDX = Software Package Data Exchange) keeps the licence with a file that is copied out of the repository and can be read by tools.
 
+### 3.4 Braces
+
+Function definitions put the opening `{` on its own line. Control blocks (`if`, `else`, `for`, `while`, `do`, `switch`) keep it on the same line. Every control block uses braces, even for a single statement (MISRA C:2012 Rule 15.6).
+
+```c
+int main(void)
+{
+    if (kem == NULL) {
+        goto cleanup;
+    }
+}
+```
+
 ## 4. Deviations
 
 These are expected findings drafted before any code exists, not tool output.
