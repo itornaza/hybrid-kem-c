@@ -10,15 +10,16 @@ add_compile_options(-Wall -Wextra -Wpedantic -Werror)
 find_package(liboqs 0.16.0 REQUIRED)
 
 enable_testing()
-add_executable(test_mlkem_roundtrip tests/test_mlkem_roundtrip.c tests/test_util.c)
-target_link_libraries(test_mlkem_roundtrip PRIVATE OQS::oqs)
-add_test(NAME mlkem_roundtrip COMMAND test_mlkem_roundtrip)
-add_executable(test_mlkem_mismatch tests/test_mlkem_mismatch.c tests/test_util.c)
-target_link_libraries(test_mlkem_mismatch PRIVATE OQS::oqs)
-add_test(NAME mlkem_mismatch COMMAND test_mlkem_mismatch)
-add_executable(test_mlkem_tamper tests/test_mlkem_tamper.c tests/test_util.c)
-target_link_libraries(test_mlkem_tamper PRIVATE OQS::oqs)
-add_test(NAME mlkem_tamper COMMAND test_mlkem_tamper)
+
+# Shared test helpers, compiled once
+add_library(test_util STATIC tests/test_util.c)
+target_link_libraries(test_util PUBLIC OQS::oqs)
+
+foreach(name IN ITEMS roundtrip mismatch tamper)
+  add_executable(test_mlkem_${name} tests/test_mlkem_${name}.c)
+  target_link_libraries(test_mlkem_${name} PRIVATE test_util)
+  add_test(NAME mlkem_${name} COMMAND test_mlkem_${name})
+endforeach()
 
 # Lint targets (QUAL-06, QUAL-07)
 find_program(CPPCHECK_EXE cppcheck)
