@@ -14,10 +14,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <oqs/oqs.h>
+#include "test_util.h"
 
 int main(void)
 {
-
     int rc = EXIT_FAILURE; /* Assume failure until every step passes */
     OQS_KEM *kem    = NULL;
     uint8_t *pk     = NULL;
@@ -26,46 +26,31 @@ int main(void)
     uint8_t *ss_enc = NULL;
     uint8_t *ss_dec = NULL;
 
-    /* Initialize OQS KEM */
-    kem = OQS_KEM_new(OQS_KEM_alg_ml_kem_768);
+    /* ML-KEM-768 with size checks */
+    kem = kem_768_new();
     if (kem == NULL) {
-        (void)fprintf(stderr, "OQS_KEM_new failed\n");
-        goto cleanup;
-    }
-
-    /* Length checks */
-    if ((kem->length_public_key    != 1184U) ||
-        (kem->length_secret_key    != 2400U) ||
-        (kem->length_ciphertext    != 1088U) ||
-        (kem->length_shared_secret !=   32U)) {
-        (void)fprintf(stderr, "unexpected ML-KEM-768 sizes\n");
         goto cleanup;
     }
 
     /* Memory allocations */
-    pk = malloc(kem->length_public_key);
+    pk = test_alloc(kem->length_public_key, "pk");
     if (pk == NULL) {
-        (void)fprintf(stderr, "length_public_key malloc failed\n");
         goto cleanup;
     }
-    sk = malloc(kem->length_secret_key);
+    sk = test_alloc(kem->length_secret_key, "sk");
     if (sk == NULL) {
-        (void)fprintf(stderr, "length_secret_key malloc failed\n");
         goto cleanup;
     }
-    ct = malloc(kem->length_ciphertext);
+    ct = test_alloc(kem->length_ciphertext, "ct");
     if (ct == NULL) {
-        (void)fprintf(stderr, "length_ciphertext malloc failed\n");
         goto cleanup;
     }
-    ss_enc = malloc(kem->length_shared_secret);
+    ss_enc = test_alloc(kem->length_shared_secret, "ss_enc");
     if (ss_enc == NULL) {
-        (void)fprintf(stderr, "length_shared_secret ss_enc malloc failed\n");
         goto cleanup;
     }
-    ss_dec = malloc(kem->length_shared_secret);
+    ss_dec = test_alloc(kem->length_shared_secret, "ss_dec");
     if (ss_dec == NULL) {
-        (void)fprintf(stderr, "length_shared_secret ss_dec malloc failed\n");
         goto cleanup;
     }
 

@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <oqs/oqs.h>
+#include "test_util.h"
 
 int main(void)
 {
@@ -28,56 +29,39 @@ int main(void)
     uint8_t *ss_enc = NULL;
     uint8_t *ss_dec = NULL;
 
-    /* Initialize OQS KEM */
-    kem = OQS_KEM_new(OQS_KEM_alg_ml_kem_768);
+    /* ML-KEM-768 with size checks */
+    kem = kem_768_new();
     if (kem == NULL) {
-        (void)fprintf(stderr, "OQS_KEM_new failed\n");
-        goto cleanup;
-    }
-
-    /* Length checks */
-    if ((kem->length_public_key    != 1184U) ||
-        (kem->length_secret_key    != 2400U) ||
-        (kem->length_ciphertext    != 1088U) ||
-        (kem->length_shared_secret !=   32U)) {
-        (void)fprintf(stderr, "unexpected ML-KEM-768 sizes\n");
         goto cleanup;
     }
 
     /* Memory allocations */
-    pk_a = malloc(kem->length_public_key);
+    pk_a = test_alloc(kem->length_public_key, "pk_a");
     if (pk_a == NULL) {
-        (void)fprintf(stderr, "length_public_key A malloc failed\n");
         goto cleanup;
     }
-    sk_a = malloc(kem->length_secret_key);
+    sk_a = test_alloc(kem->length_secret_key, "sk_a");
     if (sk_a == NULL) {
-        (void)fprintf(stderr, "length_secret_key A malloc failed\n");
         goto cleanup;
     }
-    pk_b = malloc(kem->length_public_key);
+    pk_b = test_alloc(kem->length_public_key, "pk_b");
     if (pk_b == NULL) {
-        (void)fprintf(stderr, "length_public_key B malloc failed\n");
         goto cleanup;
     }
-    sk_b = malloc(kem->length_secret_key);
+    sk_b = test_alloc(kem->length_secret_key, "sk_b");
     if (sk_b == NULL) {
-        (void)fprintf(stderr, "length_secret_key B malloc failed\n");
         goto cleanup;
     }
-    ct = malloc(kem->length_ciphertext);
+    ct = test_alloc(kem->length_ciphertext, "ct");
     if (ct == NULL) {
-        (void)fprintf(stderr, "length_ciphertext malloc failed\n");
         goto cleanup;
     }
-    ss_enc = malloc(kem->length_shared_secret);
+    ss_enc = test_alloc(kem->length_shared_secret, "ss_enc");
     if (ss_enc == NULL) {
-        (void)fprintf(stderr, "length_shared_secret ss_enc malloc failed\n");
         goto cleanup;
     }
-    ss_dec = malloc(kem->length_shared_secret);
+    ss_dec = test_alloc(kem->length_shared_secret, "ss_dec");
     if (ss_dec == NULL) {
-        (void)fprintf(stderr, "length_shared_secret ss_dec malloc failed\n");
         goto cleanup;
     }
 
@@ -94,15 +78,14 @@ int main(void)
         (void)fprintf(stderr, "encaps failed\n");
         goto cleanup;
     }
-    /* Implicit rejection: decaps succeds even with a wrong shared secret */
+    /* Implicit rejection: decaps succeeds even with the wrong secret key */
     if (OQS_KEM_decaps(kem, ss_dec, ct, sk_b) != OQS_SUCCESS) {
         (void)fprintf(stderr, "decaps failed\n");
         goto cleanup;
     }
     /* ...but secrets must differ */
     if (OQS_MEM_secure_bcmp(ss_enc, ss_dec, kem->length_shared_secret) == 0) {
-        (void)fprintf(stderr,
-                "shared secrets matched with the wrong key\n");
+        (void)fprintf(stderr, "shared secrets matched with the wrong key\n");
         goto cleanup;
     }
     rc = EXIT_SUCCESS; /* Reached only if everything passed */

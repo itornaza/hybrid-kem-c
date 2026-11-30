@@ -10,13 +10,13 @@ add_compile_options(-Wall -Wextra -Wpedantic -Werror)
 find_package(liboqs 0.16.0 REQUIRED)
 
 enable_testing()
-add_executable(test_mlkem_roundtrip tests/test_mlkem_roundtrip.c)
+add_executable(test_mlkem_roundtrip tests/test_mlkem_roundtrip.c tests/test_util.c)
 target_link_libraries(test_mlkem_roundtrip PRIVATE OQS::oqs)
 add_test(NAME mlkem_roundtrip COMMAND test_mlkem_roundtrip)
-add_executable(test_mlkem_mismatch tests/test_mlkem_mismatch.c)
+add_executable(test_mlkem_mismatch tests/test_mlkem_mismatch.c tests/test_util.c)
 target_link_libraries(test_mlkem_mismatch PRIVATE OQS::oqs)
 add_test(NAME mlkem_mismatch COMMAND test_mlkem_mismatch)
-add_executable(test_mlkem_tamper tests/test_mlkem_tamper.c)
+add_executable(test_mlkem_tamper tests/test_mlkem_tamper.c tests/test_util.c)
 target_link_libraries(test_mlkem_tamper PRIVATE OQS::oqs)
 add_test(NAME mlkem_tamper COMMAND test_mlkem_tamper)
 
@@ -35,7 +35,8 @@ set(MISRA_SOURCES "")
 set(TIDY_SOURCES
     ${CMAKE_SOURCE_DIR}/tests/test_mlkem_roundtrip.c
     ${CMAKE_SOURCE_DIR}/tests/test_mlkem_mismatch.c
-    ${CMAKE_SOURCE_DIR}/tests/test_mlkem_tamper.c)
+    ${CMAKE_SOURCE_DIR}/tests/test_mlkem_tamper.c
+    ${CMAKE_SOURCE_DIR}/tests/test_util.c)
 
 if(CPPCHECK_EXE AND MISRA_SOURCES)
   file(WRITE ${CMAKE_BINARY_DIR}/misra.json
