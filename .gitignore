@@ -15,6 +15,9 @@ build/
 *.dylib
 *.dSYM/
 
+# ASAN output
+build-asan/
+
 # Editors
 .vscode/
 .idea/

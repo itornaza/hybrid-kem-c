@@ -1,14 +1,23 @@
 {
   "version": 6,
   "configurePresets": [
-    { "name": "default", "binaryDir": "${sourceDir}/build" }
+    { "name": "default", "binaryDir": "${sourceDir}/build" },
+    { "name": "asan", "binaryDir": "${sourceDir}/build-asan",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_FLAGS": "-fsanitize=address,undefined -fno-omit-frame-pointer",
+        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined"
+      } }
   ],
   "buildPresets": [
     { "name": "default", "configurePreset": "default" },
-    { "name": "tidy", "configurePreset": "default", "targets": ["tidy"] }
+    { "name": "tidy", "configurePreset": "default", "targets": ["tidy"] },
+    { "name": "asan", "configurePreset": "asan" }
   ],
   "testPresets": [
     { "name": "default", "configurePreset": "default",
+      "output": { "outputOnFailure": true } },
+    { "name": "asan", "configurePreset": "asan",
       "output": { "outputOnFailure": true } }
   ],
   "workflowPresets": [
@@ -17,6 +26,11 @@
       { "type": "build", "name": "default" },
       { "type": "test", "name": "default" },
       { "type": "build", "name": "tidy" }
+    ] },
+    { "name": "asan", "steps": [
+        { "type": "configure", "name": "asan" },
+        { "type": "build", "name": "asan" },
+        { "type": "test", "name": "asan" }
     ] }
   ]
 }
