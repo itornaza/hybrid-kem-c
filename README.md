@@ -38,6 +38,12 @@ ctest --preset default
 
 The path is kept in the build cache, so `cmake --workflow --preset all` works afterwards until `build/` is deleted.
 
+ctest shows a test's printed output only when it fails. To see it on a passing run, for example the ML-KEM-768 sizes printed by the round-trip test, run ctest in verbose mode:
+
+```sh
+ctest --preset default -V -R roundtrip
+```
+
 ## Approach
 
 The work is specified and verified first, then implemented. The document set:
