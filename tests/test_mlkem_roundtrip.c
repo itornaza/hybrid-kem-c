@@ -6,7 +6,7 @@
  * and checks that both shared secrets match.
  * Returns 0 on pass, 1 on any failure (read by ctest).
  *
- * Verifies: FR-01 (partial: FR-02, QUAL-03)
+ * Verifies: FR-01, QUAL-03 (partial: FR-02)
  *
  * Copyright (c) 2026 ion-
  * SPDX-License-Identifier: MIT
@@ -33,6 +33,12 @@ int main(void)
     if (kem == NULL) {
         goto cleanup;
     }
+
+    /* Display ML-KEM-768 sizes */
+    (void)printf("pk %zu\n", kem->length_public_key);
+    (void)printf("sk %zu\n", kem->length_secret_key);
+    (void)printf("ct %zu\n", kem->length_ciphertext);
+    (void)printf("ss %zu\n", kem->length_shared_secret);
 
     /* Memory allocations */
     pk = test_alloc(kem->length_public_key, "pk");
