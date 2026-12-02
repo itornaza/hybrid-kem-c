@@ -15,7 +15,7 @@ This plan states how each requirement in [SRS.md](SRS.md) (System Requirements S
 
 ## 2. Test environment
 
-- Build: CMake, `-std=c11 -Wall -Wextra -Wpedantic -Werror`; debug builds add AddressSanitizer (ASan) and UndefinedBehaviorSanitizer (UBSan).
+- Build: CMake, `-std=c11 -Wall -Wextra -Wpedantic -Werror`; the `asan` CMake preset (Debug build type) adds AddressSanitizer (ASan) and UndefinedBehaviorSanitizer (UBSan).
 - Pinned dependencies: liboqs (Open Quantum Safe) 0.16.0 ([S6](SOURCES.md#s6)), OpenSSL 3.5.9 ([S7](SOURCES.md#s7)), wolfSSL 5.9.4 ([S8](SOURCES.md#s8)), X-Wing draft -11 ([S1](SOURCES.md#s1)) (see [ICD.md](ICD.md) (Interface Control Document) section 6). [README.md](../README.md) records the host central processing unit (CPU), operating system (OS) and compiler versions.
 - Static analysis tool versions (cppcheck and clang-tidy) are recorded in [README.md](../README.md) at each milestone review, like the other pins.
 
@@ -29,7 +29,7 @@ All tools are free and open source; no paid tool or paid rule text is used. Scop
 | Inspection of unchecked guidelines | Same                                                                                                                                                       | Checklist review of the guidelines the add-on does not check ([CODING-STANDARD.md](CODING-STANDARD.md) section 3)                                                                                                                                                                                                                                                                                                                                                                                              | QUAL-06 (I)                                                                                              |
 | Deviation review                   | Same                                                                                                                                                       | Every deviation-log entry reviewed and approved or rejected at the milestone review ([CODING-STANDARD.md](CODING-STANDARD.md) section 4)                                                                                                                                                                                                                                                                                                                                                                       | QUAL-06 (I)                                                                                              |
 | SEI CERT C checks                  | SEI (Software Engineering Institute) CERT C Coding Standard ([S15](SOURCES.md#s15))                                                                        | clang-tidy ([S14](SOURCES.md#s14)) with `--checks='-*,cert-*'` on all project C code, tests included, through the CMake `tidy` target                                                                                                                                                                                                                                                                                                                                                                          | QUAL-07; supporting check; findings fixed or noted in [CODING-STANDARD.md](CODING-STANDARD.md) section 5 |
-| Dynamic checks                     | None (run-time checks)                                                                                                                                     | AddressSanitizer (ASan), LeakSanitizer and UndefinedBehaviorSanitizer (UBSan) in debug builds                                                                                                                                                                                                                                                                                                                                                                                                                  | SEC-04, QUAL-01                                                                                          |
+| Dynamic checks                     | None (run-time checks)                                                                                                                                     | AddressSanitizer (ASan), LeakSanitizer and UndefinedBehaviorSanitizer (UBSan) in the `asan` CMake preset                                                                                                                                                                                                                                                                                                                                                                                                                  | SEC-04, QUAL-01                                                                                          |
 
 Notes:
 
@@ -52,7 +52,7 @@ All statuses are Planned until evidence is recorded at the milestone review.
 | ID | Short title | Milestone | Method | Planned test or evidence | Status |
 |---|---|---|---|---|---|
 | FR-01 | liboqs ML-KEM-768 round trip | M0 | T | Round-trip test output | Planned |
-| FR-02 | Shared-secret compare, non-zero exit | M0 | T | Test with a forced mismatch gives non-zero exit | Planned |
+| FR-02 | Shared-secret compare detects mismatch | M0 | T | Forced-mismatch test (`test_mlkem_mismatch`, decapsulates with the wrong secret key): the comparison detects that the secrets differ, and the test fails if they match; non-zero exit path checked by code review | Planned |
 | FR-03 | Tampered ciphertext, implicit rejection | M0 | T | Tampered-ciphertext test: different secret, no error | Planned |
 | FR-04 | liboqs and OpenSSL ML-KEM interop | M0 | T | Interop test output, both directions | Planned |
 | FR-05 | X-Wing per draft -11 | M1 | T | Appendix C vectors and round-trip tests | Planned |
@@ -70,7 +70,7 @@ All statuses are Planned until evidence is recorded at the milestone review.
 | IF-06 | (Optional) Serial protocol | M6 | T | Protocol test against [ICD.md](ICD.md) section 7 | Planned |
 | IF-07 | All-zero ct_X and pk_X give `HKEM_ERR_X25519` | M1 | T | Tests with 32 zero bytes for ct_X and pk_X | Planned |
 | IF-08 | `hkem_keygen_derand` with aliased `sk` and `seed` | M1 | T | Tests with `sk == seed` and with partly overlapping buffers; outputs equal the non-aliased call | Planned |
-| SEC-01 | M0 wipes and frees | M0 | I | Code review; ASan/LeakSanitizer clean run | Planned |
+| SEC-01 | M0 wipes and frees | M0 | I | Code review; `asan` preset run clean: ASan and UBSan on macOS arm64 (Apple clang), LeakSanitizer on Linux (gcc) at commit 1906112; GitHub Actions runs these checks from M1 | Planned |
 | SEC-02 | Wipe all secrets on every path | M1 | I | Code review of every exit path; cleanse calls only | Planned |
 | SEC-03 | Check every return code | M1 | I | Code review; liboqs results tested as `rc != OQS_SUCCESS` | Planned |
 | SEC-04 | Sanitizers clean | M1 | T | Test suite under ASan, LeakSanitizer, UBSan | Planned |
@@ -110,7 +110,7 @@ Each review checks the milestone's requirements against evidence, updates the St
 
 | Review | Entry criteria | Exit criteria | Nearest Wasson review |
 |---|---|---|---|
-| MR0 | M0 program builds; [SRS.md](SRS.md) and [ICD.md](ICD.md) drafts in the repo | FR-01 to FR-04, SEC-01, QUAL-01 to QUAL-03 verified; ASan/UBSan clean | SRR and SDR (System Requirements and System Design Reviews) |
+| MR0 | M0 program builds; [SRS.md](SRS.md) and [ICD.md](ICD.md) drafts in the repo | FR-01 to FR-04, SEC-01, QUAL-01 to QUAL-03 verified; `asan` preset run clean (evidence for SEC-01; SEC-04 is formally verified at MR1) | SRR and SDR (System Requirements and System Design Reviews) |
 | MR1 | X-Wing library and tests complete | All M1 requirements verified, including IF-08, SEC-09 and QUAL-06 to QUAL-08 for the library; Appendix C vectors pass; draft revision re-checked on the datatracker ([S1](SOURCES.md#s1)) | TRR and SVR (Test Readiness and System Verification Reviews), X-Wing library |
 | MR2 | Educational ML-KEM-768 complete | All EDU requirements, SEC-07, PERF-03, and QUAL-06, QUAL-07 and SEC-09 (educational code) verified; three-way interop passes | TRR and SVR, educational ML-KEM-768 |
 | MR3 | Tutorial lab written | Every lab command re-run from a clean checkout matches the shown output | FCA (Functional Configuration Audit) |
