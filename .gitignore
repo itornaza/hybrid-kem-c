@@ -15,7 +15,7 @@ build/
 *.dylib
 *.dSYM/
 
-# ASAN output
+# ASan output
 build-asan/
 
 # Editors

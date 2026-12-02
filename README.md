@@ -44,6 +44,14 @@ ctest shows a test's printed output only when it fails. To see it on a passing r
 ctest --preset default -V -R roundtrip
 ```
 
+To check for memory errors and undefined behaviour, run the tests under AddressSanitizer (ASan) and UndefinedBehaviorSanitizer (UBSan):
+
+```sh
+cmake --workflow --preset asan
+```
+
+This configures, builds and tests a separate Debug tree in `build-asan/`, compiled with `-fsanitize=address,undefined -fno-omit-frame-pointer`. An out-of-bounds access, use after free or undefined behaviour stops the failing test with a report. If liboqs is installed elsewhere, run `cmake --preset asan -DCMAKE_PREFIX_PATH=/path/to/liboqs` once first. Leak detection (LeakSanitizer) is part of ASan on Linux but is not supported by Apple clang on arm64 macOS, so leak checks run on Linux.
+
 ## Approach
 
 The work is specified and verified first, then implemented. The document set:
@@ -127,11 +135,13 @@ Pinned versions, re-checked at each milestone review:
 | OpenSSL | 3.5.9 (3.5 LTS) ([S7](docs/SOURCES.md#s7)) | X25519, SHA3-256, SHAKE256, RNG; native ML-KEM for interop |
 | wolfSSL | 5.9.4, built with `--enable-mlkem` ([S8](docs/SOURCES.md#s8)) | M2 interop only |
 | X-Wing draft | draft-connolly-cfrg-xwing-kem-11 ([S1](docs/SOURCES.md#s1)) | Construction and test vectors |
-| Toolchain | clang and CMake 3.25+, C11 | Exact compiler versions recorded at each milestone review |
-| cppcheck | 2.22.0, with the `misra.py` add-on ([S13](docs/SOURCES.md#s13)) | MISRA C:2012 static analysis |
-| clang-tidy | Recorded at each milestone review ([S14](docs/SOURCES.md#s14)) | SEI CERT C subset (`cert-*`), separate from MISRA |
+| Toolchain | CMake 4.5.1 (3.25+ required), Apple clang 21.0.0 (clang-2100.4.1.1), C11 | Versions as of the M0 review |
+| cppcheck | 2.22.0, with the `misra.py` add-on ([S13](docs/SOURCES.md#s13)); run with `--std=c11` | MISRA C:2012 static analysis |
+| clang-tidy | LLVM 23.1.6 (Homebrew `llvm`) ([S14](docs/SOURCES.md#s14)) | SEI CERT C subset (`cert-*`), separate from MISRA |
 
-Build flags: `-std=c11 -Wall -Wextra -Wpedantic -Werror`. Debug builds add `-fsanitize=address,undefined` (planned).
+Build flags: `-std=c11 -Wall -Wextra -Wpedantic -Werror`. The `asan` preset adds `-fsanitize=address,undefined -fno-omit-frame-pointer` in a Debug build.
+
+Homebrew installs `llvm` keg-only, so `clang-tidy` is not on `PATH`. Point CMake at it once with `-DCLANG_TIDY_EXE="$(brew --prefix llvm)/bin/clang-tidy"`, or set `CLANG_TIDY_EXE` in a local, untracked `CMakeUserPresets.json`.
 
 ## Sources
 
