@@ -6,7 +6,7 @@
  * and checks that both shared secrets match.
  * Returns 0 on pass, 1 on any failure (read by ctest).
  *
- * Verifies: FR-01, QUAL-03 (partial: FR-02)
+ * Verifies: FR-01, FR-02, QUAL-03
  *
  * Copyright (c) 2026 ion-
  * SPDX-License-Identifier: MIT
