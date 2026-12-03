@@ -70,7 +70,7 @@ Out of scope: authentication (this is a KEM only, with no signatures), side-chan
 
 | ID | Requirement | Milestone | Method |
 |---|---|---|---|
-| SEC-01 | The M0 program shall wipe every secret buffer with `OQS_MEM_cleanse` before freeing it, and shall free every allocation. | M0 | I |
+| SEC-01 | The M0 program shall wipe and free every secret buffer with `OQS_MEM_secure_free`, which calls `OQS_MEM_cleanse` and then frees the buffer, and shall free every allocation. | M0 | I |
 | SEC-02 | The library shall wipe all secret material (the seed, the 96 B expanded seed, the ML-KEM-768 decapsulation key, the X25519 secret and ephemeral keys, ss_M, ss_X and intermediate buffers) on every exit path, including error paths, using `OQS_MEM_cleanse` or `OPENSSL_cleanse` rather than plain `memset`. | M1 | I |
 | SEC-03 | Every return code from liboqs and OpenSSL shall be checked and handled; any liboqs status other than `OQS_SUCCESS` shall be treated as failure, tested as `rc != OQS_SUCCESS`. | M1 | I |
 | SEC-04 | The test suite shall run under AddressSanitizer (ASan), LeakSanitizer and UndefinedBehaviorSanitizer (UBSan) with no findings. | M1 | T |

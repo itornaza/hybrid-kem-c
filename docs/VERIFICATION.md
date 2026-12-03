@@ -16,7 +16,7 @@ This plan states how each requirement in [SRS.md](SRS.md) (System Requirements S
 ## 2. Test environment
 
 - Build: CMake, `-std=c11 -Wall -Wextra -Wpedantic -Werror`; the `asan` CMake preset (Debug build type) adds AddressSanitizer (ASan) and UndefinedBehaviorSanitizer (UBSan).
-- Pinned dependencies: liboqs (Open Quantum Safe) 0.16.0 ([S6](SOURCES.md#s6)), OpenSSL 3.5.9 ([S7](SOURCES.md#s7)), wolfSSL 5.9.4 ([S8](SOURCES.md#s8)), X-Wing draft -11 ([S1](SOURCES.md#s1)) (see [ICD.md](ICD.md) (Interface Control Document) section 6). [README.md](../README.md) records the host central processing unit (CPU), operating system (OS) and compiler versions.
+- Pinned dependencies: liboqs (Open Quantum Safe) 0.16.0 ([S6](SOURCES.md#s6)), OpenSSL 3.5.9 ([S7](SOURCES.md#s7)), wolfSSL 5.9.4 ([S8](SOURCES.md#s8)), X-Wing draft -11 ([S1](SOURCES.md#s1)) (see [ICD.md](ICD.md) (Interface Control Document) section 6). [README.md](../README.md) records the compiler and tool versions.
 - Static analysis tool versions (cppcheck and clang-tidy) are recorded in [README.md](../README.md) at each milestone review, like the other pins.
 
 ### 2.1 Static analysis and coding-standard checks
@@ -70,7 +70,7 @@ All statuses are Planned until evidence is recorded at the milestone review.
 | IF-06 | (Optional) Serial protocol | M6 | T | Protocol test against [ICD.md](ICD.md) section 7 | Planned |
 | IF-07 | All-zero ct_X and pk_X give `HKEM_ERR_X25519` | M1 | T | Tests with 32 zero bytes for ct_X and pk_X | Planned |
 | IF-08 | `hkem_keygen_derand` with aliased `sk` and `seed` | M1 | T | Tests with `sk == seed` and with partly overlapping buffers; outputs equal the non-aliased call | Planned |
-| SEC-01 | M0 wipes and frees | M0 | I | Code review; `asan` preset run clean: ASan and UBSan on macOS arm64 (Apple clang), LeakSanitizer on Linux (gcc) at commit 1906112; GitHub Actions runs these checks from M1 | Planned |
+| SEC-01 | M0 wipes and frees | M0 | I | Code review (secret buffers released with `OQS_MEM_secure_free`, which calls `OQS_MEM_cleanse` and then frees); `asan` preset run clean: ASan and UBSan on macOS arm64 (Apple clang), LeakSanitizer on Linux (gcc) at commit 1906112; GitHub Actions runs these checks from M1 | Planned |
 | SEC-02 | Wipe all secrets on every path | M1 | I | Code review of every exit path; cleanse calls only | Planned |
 | SEC-03 | Check every return code | M1 | I | Code review; liboqs results tested as `rc != OQS_SUCCESS` | Planned |
 | SEC-04 | Sanitizers clean | M1 | T | Test suite under ASan, LeakSanitizer, UBSan | Planned |
