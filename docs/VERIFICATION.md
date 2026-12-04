@@ -51,10 +51,10 @@ All statuses are Planned until evidence is recorded at the milestone review.
 
 | ID | Short title | Milestone | Method | Planned test or evidence | Status |
 |---|---|---|---|---|---|
-| FR-01 | liboqs ML-KEM-768 round trip | M0 | T | Round-trip test output | Planned |
-| FR-02 | Shared-secret compare detects mismatch | M0 | T | Forced-mismatch test (`test_mlkem_mismatch`, decapsulates with the wrong secret key): the comparison detects that the secrets differ, and the test fails if they match; non-zero exit path checked by code review | Planned |
-| FR-03 | Tampered ciphertext, implicit rejection | M0 | T | Tampered-ciphertext test: different secret, no error | Planned |
-| FR-04 | liboqs and OpenSSL ML-KEM interop | M0 | T | Interop test output, both directions | Planned |
+| FR-01 | liboqs ML-KEM-768 round trip | M0 | T | Round-trip test output | Verified |
+| FR-02 | Shared-secret compare detects mismatch | M0 | T | Forced-mismatch test (`test_mlkem_mismatch`, decapsulates with the wrong secret key): the comparison detects that the secrets differ, and the test fails if they match; non-zero exit path checked by code review | Verified |
+| FR-03 | Tampered ciphertext, implicit rejection | M0 | T | Tampered-ciphertext test: different secret, no error | Verified |
+| FR-04 | liboqs and OpenSSL ML-KEM interop | M0 | T | Interop test output, both directions (`test_mlkem_interop`: liboqs to OpenSSL and OpenSSL to liboqs), tag v0.1.1 | Verified |
 | FR-05 | X-Wing per draft -11 | M1 | T | Appendix C vectors and round-trip tests | Planned |
 | FR-06 | 32 B seed keygen with SHAKE256 expansion | M1 | T | Keygen test against Appendix C seed, sk, pk | Planned |
 | FR-07 | Decaps re-derives keys from seed | M1 | T | Decaps test using only the 32 B seed | Planned |
@@ -70,7 +70,7 @@ All statuses are Planned until evidence is recorded at the milestone review.
 | IF-06 | (Optional) Serial protocol | M6 | T | Protocol test against [ICD.md](ICD.md) section 7 | Planned |
 | IF-07 | All-zero ct_X and pk_X give `HKEM_ERR_X25519` | M1 | T | Tests with 32 zero bytes for ct_X and pk_X | Planned |
 | IF-08 | `hkem_keygen_derand` with aliased `sk` and `seed` | M1 | T | Tests with `sk == seed` and with partly overlapping buffers; outputs equal the non-aliased call | Planned |
-| SEC-01 | M0 wipes and frees | M0 | I | Code review (secret buffers released with `OQS_MEM_secure_free`, which calls `OQS_MEM_cleanse` and then frees); `asan` preset run clean: ASan and UBSan on macOS arm64 (Apple clang), LeakSanitizer on Linux (gcc) at commit 1906112; GitHub Actions runs these checks from M1 | Planned |
+| SEC-01 | M0 wipes and frees | M0 | I | Code review (secret buffers released with `OQS_MEM_secure_free`, which calls `OQS_MEM_cleanse` and then frees); `asan` preset run clean: ASan and UBSan on macOS arm64 (Apple clang), LeakSanitizer on Linux (gcc) at commit c1bde98 (tag v0.1.1); GitHub Actions runs these checks from M1 | Verified |
 | SEC-02 | Wipe all secrets on every path | M1 | I | Code review of every exit path; cleanse calls only | Planned |
 | SEC-03 | Check every return code | M1 | I | Code review; liboqs results tested as `rc != OQS_SUCCESS` | Planned |
 | SEC-04 | Sanitizers clean | M1 | T | Test suite under ASan, LeakSanitizer, UBSan | Planned |
@@ -79,9 +79,9 @@ All statuses are Planned until evidence is recorded at the milestone review.
 | SEC-07 | Educational code labelled | M2 | I | Educational README review | Planned |
 | SEC-08 | Constant-time status recorded | M1 | I | [README.md](../README.md) table per primitive with sources; glue-code review | Planned |
 | SEC-09 | Approved wipe functions and lengths | M1 (M2, M6) | I | Review and search of in-scope code for Annex K functions, `explicit_bzero`, `memset` wipes and `sizeof` on array parameters; the M6 volatile wipe helper reviewed at MR6 | Planned |
-| QUAL-01 | Strict C11 build with CMake | M0 | T | Clean build log with all flags | Planned |
-| QUAL-02 | Versions pinned | M0 | I | [README.md](../README.md) version table at each review | Planned |
-| QUAL-03 | M0 size check | M0 | T | M0 output matches FIPS 203 sizes | Planned |
+| QUAL-01 | Strict C11 build with CMake | M0 | T | Clean build log with all flags | Verified |
+| QUAL-02 | Versions pinned | M0 | I | [README.md](../README.md) version table at each review | Verified |
+| QUAL-03 | M0 size check | M0 | T | M0 output matches FIPS 203 sizes | Verified |
 | PERF-01 | Benchmark median of 1000 or more runs | M1 | A | Benchmark table with method | Planned |
 | PERF-02 | Benchmark context stated | M1 | I | Benchmark table review | Planned |
 | PERF-03 | Educational stack and code size | M2 | A | Stack high-water and `size` table | Planned |
