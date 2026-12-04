@@ -50,7 +50,7 @@ RNG = random number generator. SHA3-256 and SHAKE256 are from the Secure Hash Al
 ## 5. Constraints and assumptions
 
 - Plain C11, built with CMake, strict warnings and sanitizers.
-- Pinned dependencies: liboqs 0.16.0 ([S6](SOURCES.md#s6)), OpenSSL 3.5.9 ([S7](SOURCES.md#s7)) and wolfSSL 5.9.4 ([S8](SOURCES.md#s8)) (interop only), and X-Wing draft -11 ([S1](SOURCES.md#s1)). Drafts can change; the pin is re-checked at each milestone review.
+- Pinned dependencies: liboqs 0.16.0 ([S6](SOURCES.md#s6)), OpenSSL 3.5.10 ([S7](SOURCES.md#s7)) and wolfSSL 5.9.4 ([S8](SOURCES.md#s8)) (interop only), and X-Wing draft -11 ([S1](SOURCES.md#s1)). Drafts can change; the pin is re-checked at each milestone review.
 - The X-Wing library relies on liboqs and OpenSSL for every operation on secret data and records each primitive's documented constant-time status; it makes no stronger side-channel claim than the libraries do.
 - Security assumes that ML-KEM-768 or X25519 holds, and that SHA3-256 and SHAKE256 are secure. Binding properties are as claimed by the draft, whose proof reference is still marked TODO.
 - The optional board needs a few hundred kilobytes (KB) of RAM (random-access memory); the 2400-byte ML-KEM-768 decapsulation key alone rules out boards such as the ATmega328P (2 KB).

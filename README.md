@@ -100,8 +100,8 @@ The draft claims that X-Wing satisfies MAL-BIND-K-PK and MAL-BIND-K-CT, and list
 | Primitive | Provider | Documented constant-time status | Source |
 |---|---|---|---|
 | ML-KEM-768 keygen, encaps and decaps | liboqs 0.16.0 (mlkem-native backend) | `no-secret-dependent-branching-claimed: true` for the `ref`, `x86_64` and `aarch64` implementations; checked with Valgrind for `ref` and `x86_64` only | [S6](docs/SOURCES.md#s6) (`docs/algorithms/kem/ml_kem.yml`) |
-| X25519 | OpenSSL 3.5.9 | Not documented by OpenSSL | [S7](docs/SOURCES.md#s7) |
-| SHA3-256 and SHAKE256 | OpenSSL 3.5.9 | Not documented by OpenSSL | [S7](docs/SOURCES.md#s7) |
+| X25519 | OpenSSL 3.5.10 | Not documented by OpenSSL | [S7](docs/SOURCES.md#s7) |
+| SHA3-256 and SHAKE256 | OpenSSL 3.5.10 | Not documented by OpenSSL | [S7](docs/SOURCES.md#s7) |
 
 The library's own code does not branch on secret data or use it to index memory. It wipes secrets with `OQS_MEM_cleanse` or `OPENSSL_cleanse` on every exit path ([SRS.md](docs/SRS.md) SEC-02, SEC-08 and SEC-09).
 
@@ -132,12 +132,12 @@ Pinned versions, re-checked at each milestone review:
 | Dependency | Version | Role |
 |---|---|---|
 | liboqs | 0.16.0 ([S6](docs/SOURCES.md#s6)) | ML-KEM-768 |
-| OpenSSL | 3.5.9 (3.5 LTS) ([S7](docs/SOURCES.md#s7)) | X25519, SHA3-256, SHAKE256, RNG; native ML-KEM for interop |
+| OpenSSL | 3.5.10 (3.5 LTS) ([S7](docs/SOURCES.md#s7)) | X25519, SHA3-256, SHAKE256, RNG; native ML-KEM for interop |
 | wolfSSL | 5.9.4, built with `--enable-mlkem` ([S8](docs/SOURCES.md#s8)) | M2 interop only |
 | X-Wing draft | draft-connolly-cfrg-xwing-kem-11 ([S1](docs/SOURCES.md#s1)) | Construction and test vectors |
 | Toolchain | CMake 4.5.1 (3.25+ required), Apple clang 21.0.0 (clang-2100.4.1.1), C11 | Versions as of the M0 review |
 | cppcheck | 2.22.0, with the `misra.py` add-on ([S13](docs/SOURCES.md#s13)); run with `--std=c11` | MISRA C:2012 static analysis |
-| clang-tidy | LLVM 23.1.6 (Homebrew `llvm`) ([S14](docs/SOURCES.md#s14)) | SEI CERT C subset (`cert-*`), separate from MISRA |
+| clang-tidy | LLVM 23.1.7 (Homebrew `llvm`) ([S14](docs/SOURCES.md#s14)) | SEI CERT C subset (`cert-*`), separate from MISRA |
 
 Build flags: `-std=c11 -Wall -Wextra -Wpedantic -Werror`. The `asan` preset adds `-fsanitize=address,undefined -fno-omit-frame-pointer` in a Debug build.
 

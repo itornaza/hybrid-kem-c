@@ -64,9 +64,9 @@ https://github.com/open-quantum-safe/liboqs/tree/0.16.0
 
 <a id="s7"></a>
 
-### [S7] OpenSSL 3.5.9
+### [S7] OpenSSL 3.5.10
 
-OpenSSL 3.5.9 (29 Sep 2026), 3.5 long-term support (LTS) branch. Manual pages EVP_PKEY_new(3), EVP_PKEY_derive(3), EVP_DigestInit(3), EVP_PKEY_encapsulate(3), EVP_PKEY-ML-KEM(7) and EVP_KEM-ML-KEM(7).
+OpenSSL 3.5.10 (1 Dec 2026), 3.5 long-term support (LTS) branch. Manual pages EVP_PKEY_new(3), EVP_PKEY_derive(3), EVP_DigestInit(3), EVP_PKEY_encapsulate(3), EVP_PKEY-ML-KEM(7) and EVP_KEM-ML-KEM(7).
 
 https://docs.openssl.org/3.5/
 
