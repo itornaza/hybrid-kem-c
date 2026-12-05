@@ -50,7 +50,7 @@ To check for memory errors and undefined behaviour, run the tests under AddressS
 cmake --workflow --preset asan
 ```
 
-This configures, builds and tests a separate Debug tree in `build-asan/`, compiled with `-fsanitize=address,undefined -fno-omit-frame-pointer`. An out-of-bounds access, use after free or undefined behaviour stops the failing test with a report. If liboqs is installed elsewhere, run `cmake --preset asan -DCMAKE_PREFIX_PATH=/path/to/liboqs` once first. Leak detection (LeakSanitizer) is part of ASan on Linux but is not supported by Apple clang on arm64 macOS, so leak checks run on Linux.
+This configures, builds and tests a separate Debug tree in `build-asan/`, compiled with `-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer`. An out-of-bounds access, use after free or undefined behaviour stops the failing test with a report. If liboqs is installed elsewhere, run `cmake --preset asan -DCMAKE_PREFIX_PATH=/path/to/liboqs` once first. Leak detection (LeakSanitizer) is part of ASan on Linux but is not supported by Apple clang on arm64 macOS, so leak checks run on Linux.
 
 ## Approach
 
@@ -139,7 +139,7 @@ Pinned versions, re-checked at each milestone review:
 | cppcheck | 2.22.0, with the `misra.py` add-on ([S13](docs/SOURCES.md#s13)); run with `--std=c11` | MISRA C:2012 static analysis |
 | clang-tidy | LLVM 23.1.7 (Homebrew `llvm`) ([S14](docs/SOURCES.md#s14)) | SEI CERT C subset (`cert-*`), separate from MISRA |
 
-Build flags: `-std=c11 -Wall -Wextra -Wpedantic -Werror`. The `asan` preset adds `-fsanitize=address,undefined -fno-omit-frame-pointer` in a Debug build.
+Build flags: `-std=c11 -Wall -Wextra -Wpedantic -Werror`. The `asan` preset adds `-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer` in a Debug build.
 
 Homebrew installs `llvm` keg-only, so `clang-tidy` is not on `PATH`. Point CMake at it once with `-DCLANG_TIDY_EXE="$(brew --prefix llvm)/bin/clang-tidy"`, or set `CLANG_TIDY_EXE` in a local, untracked `CMakeUserPresets.json`.
 
