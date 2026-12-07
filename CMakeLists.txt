@@ -24,6 +24,10 @@ endforeach()
 
 target_link_libraries(test_mlkem_interop PRIVATE OpenSSL::Crypto)
 
+add_library(hkem STATIC src/hkem.c)
+target_include_directories(hkem PUBLIC include)
+target_link_libraries(hkem PUBLIC OQS::oqs OpenSSL::Crypto)
+
 # Lint targets (QUAL-06, QUAL-07)
 find_program(CPPCHECK_EXE cppcheck)
 find_program(CLANG_TIDY_EXE clang-tidy)
