@@ -67,5 +67,7 @@ _Static_assert(HKEM_PUBLICKEYBYTES == (1184U + 32U), "X-Wing pk size");
 _Static_assert(HKEM_CIPHERTEXTBYTES == (1088U + 32U), "X-Wing ct size");
 _Static_assert(HKEM_SECRETKEYBYTES == 32U, "X-Wing sk size");
 _Static_assert(HKEM_SHAREDSECRETBYTES == 32U, "X-Wing ss size");
+_Static_assert(HKEM_SECRETKEYBYTES == HKEM_KEYGEN_SEEDBYTES,
+               "sk is a copy of seed");
 
 #endif /* HKEM_H */
