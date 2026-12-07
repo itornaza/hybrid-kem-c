@@ -63,8 +63,8 @@ int hkem_decaps(uint8_t ss[HKEM_SHAREDSECRETBYTES],
                 const uint8_t sk[HKEM_SECRETKEYBYTES]);
 
 /* Sizes from X-wing draft section 5.1. */
-_Static_assert(HKEM_PUBLICKEYBYTES == 1184U + 32U, "X-Wing pk size");
-_Static_assert(HKEM_CIPHERTEXTBYTES == 1088U + 32U, "X-Wing ct size");
+_Static_assert(HKEM_PUBLICKEYBYTES == (1184U + 32U), "X-Wing pk size");
+_Static_assert(HKEM_CIPHERTEXTBYTES == (1088U + 32U), "X-Wing ct size");
 _Static_assert(HKEM_SECRETKEYBYTES == 32U, "X-Wing sk size");
 _Static_assert(HKEM_SHAREDSECRETBYTES == 32U, "X-Wing ss size");
 

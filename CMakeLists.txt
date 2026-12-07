@@ -37,7 +37,8 @@ get_target_property(OQS_INC OQS::oqs INTERFACE_INCLUDE_DIRECTORIES)
 list(TRANSFORM OQS_INC PREPEND "-I")
 
 # MISRA scope: library sources only, from M1 (CODING-STANDARD section 2)
-set(MISRA_SOURCES "")
+set(MISRA_SOURCES
+    ${CMAKE_SOURCE_DIR}/src/hkem.c)
 
 # clang-tidy cert-*: tests and M0 program
 set(TIDY_SOURCES
@@ -53,6 +54,7 @@ if(CPPCHECK_EXE AND MISRA_SOURCES)
   add_custom_target(misra
     COMMAND ${CPPCHECK_EXE} --std=c11 --enable=style
             --addon=${CMAKE_BINARY_DIR}/misra.json
+            --suppress=*:*/oqs/include/*
             -I ${CMAKE_SOURCE_DIR}/include ${OQS_INC} ${MISRA_SOURCES}
     COMMAND_EXPAND_LISTS VERBATIM)
 endif()
