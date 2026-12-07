@@ -20,6 +20,11 @@
 #define XWING_MLKEM_SEEDBYTES 64U
 #define XWING_X25519_BYTES    32U
 
+_Static_assert((XWING_MLKEM_SEEDBYTES + XWING_X25519_BYTES)
+               == XWING_EXPANDED_BYTES, "expanded layout");
+_Static_assert(((size_t)OQS_KEM_ml_kem_768_length_public_key
+               + XWING_X25519_BYTES) == HKEM_PUBLICKEYBYTES, "pk layout");
+
 int hkem_keygen(uint8_t pk[HKEM_PUBLICKEYBYTES],
                 uint8_t sk[HKEM_SECRETKEYBYTES])
 {
