@@ -12,6 +12,7 @@
   "buildPresets": [
     { "name": "default", "configurePreset": "default" },
     { "name": "tidy", "configurePreset": "default", "targets": ["tidy"] },
+    { "name": "misra", "configurePreset": "default", "targets": ["misra"] },
     { "name": "asan", "configurePreset": "asan" }
   ],
   "testPresets": [
@@ -25,7 +26,8 @@
       { "type": "configure", "name": "default" },
       { "type": "build", "name": "default" },
       { "type": "test", "name": "default" },
-      { "type": "build", "name": "tidy" }
+      { "type": "build", "name": "tidy" },
+      { "type": "build",     "name": "misra" }
     ] },
     { "name": "asan", "steps": [
         { "type": "configure", "name": "asan" },
