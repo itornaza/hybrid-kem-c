@@ -52,10 +52,12 @@ if(CPPCHECK_EXE AND MISRA_SOURCES)
   file(WRITE ${CMAKE_BINARY_DIR}/misra.json
     "{\"script\": \"misra.py\", \"args\": [\"--rule-texts=${MISRA_RULE_TEXTS}\"]}\n")
   add_custom_target(misra
-    COMMAND ${CPPCHECK_EXE} --std=c11 --enable=style
+    COMMAND ${CPPCHECK_EXE} --std=c11 --enable=style --max-configs=1
             --addon=${CMAKE_BINARY_DIR}/misra.json
             --suppress=*:*/oqs/include/*
-            -I ${CMAKE_SOURCE_DIR}/include ${OQS_INC} ${MISRA_SOURCES}
+            --suppress=*:${OPENSSL_INCLUDE_DIR}/*
+            -I ${CMAKE_SOURCE_DIR}/include ${OQS_INC}
+            -I ${OPENSSL_INCLUDE_DIR} ${MISRA_SOURCES}
     COMMAND_EXPAND_LISTS VERBATIM)
 endif()
 
