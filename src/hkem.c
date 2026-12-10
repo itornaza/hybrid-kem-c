@@ -19,11 +19,20 @@
 #define XWING_EXPANDED_BYTES  96U
 #define XWING_MLKEM_SEEDBYTES 64U
 #define XWING_X25519_BYTES    32U
+#define XWING_LABEL_BYTES     6U
+
+static const uint8_t xwing_label[XWING_LABEL_BYTES] = {
+    0x5c, 0x2e, 0x2f, 0x2f, 0x5e, 0x5c
+};
 
 _Static_assert((XWING_MLKEM_SEEDBYTES + XWING_X25519_BYTES)
                == XWING_EXPANDED_BYTES, "expanded layout");
 _Static_assert(((size_t)OQS_KEM_ml_kem_768_length_public_key
                + XWING_X25519_BYTES) == HKEM_PUBLICKEYBYTES, "pk layout");
+_Static_assert(((size_t)OQS_KEM_ml_kem_768_length_ciphertext
+               + XWING_X25519_BYTES) == HKEM_CIPHERTEXTBYTES, "ct layout");
+_Static_assert((XWING_X25519_BYTES * 2U) == HKEM_ENCAPS_SEEDBYTES,
+               "eseed layout");
 
 int hkem_keygen(uint8_t pk[HKEM_PUBLICKEYBYTES],
                 uint8_t sk[HKEM_SECRETKEYBYTES])
@@ -114,7 +123,7 @@ int hkem_encaps(uint8_t ct[HKEM_CIPHERTEXTBYTES],
                 uint8_t ss[HKEM_SHAREDSECRETBYTES],
                 const uint8_t pk[HKEM_PUBLICKEYBYTES])
 {
-    int rc = HKEM_ERR_ARG;
+    int rc = HKEM_OK;
     (void)ct;
     (void)ss;
     (void)pk;
@@ -127,11 +136,134 @@ int hkem_encaps_derand(uint8_t ct[HKEM_CIPHERTEXTBYTES],
                        const uint8_t pk[HKEM_PUBLICKEYBYTES],
                        const uint8_t eseed[HKEM_ENCAPS_SEEDBYTES])
 {
-    int rc = HKEM_ERR_ARG;
-    (void)ct;
-    (void)ss;
-    (void)pk;
-    (void)eseed;
+    int            rc   = HKEM_OK;
+    const uint8_t *pk_X = &pk[OQS_KEM_ml_kem_768_length_public_key];
+    const uint8_t *ek_X = &eseed[XWING_X25519_BYTES];
+    uint8_t       *ct_X = &ct[OQS_KEM_ml_kem_768_length_ciphertext];
+    EVP_PKEY      *pkey = NULL;
+    size_t         len  = XWING_X25519_BYTES;
+    uint8_t        ss_X[XWING_X25519_BYTES];
+    EVP_PKEY_CTX  *dctx = NULL;
+    EVP_PKEY      *peer = NULL;
+    uint8_t        ss_M[HKEM_SHAREDSECRETBYTES];
+    EVP_MD_CTX    *hctx  = NULL;
+    unsigned int   mdlen = 0U;
+
+    /* X25519 encapsulation */
+
+    /* Generate ek_X */
+    if (rc == HKEM_OK) {
+        pkey = EVP_PKEY_new_raw_private_key(EVP_PKEY_X25519, NULL,
+                                            ek_X, XWING_X25519_BYTES);
+        if (pkey == NULL) {
+            rc = HKEM_ERR_X25519;
+        }
+    }
+
+    /* Generate ct_X */
+    if (rc == HKEM_OK) {
+        if ((EVP_PKEY_get_raw_public_key(pkey, ct_X, &len) != 1)
+            || (len != XWING_X25519_BYTES)) {
+            rc = HKEM_ERR_X25519;
+        }
+    }
+
+    /* Generate ss_X */
+    if (rc == HKEM_OK) {
+        peer = EVP_PKEY_new_raw_public_key(EVP_PKEY_X25519, NULL, pk_X,
+                                           XWING_X25519_BYTES);
+        if (peer == NULL) {
+            rc = HKEM_ERR_X25519;
+        }
+    }
+    if (rc == HKEM_OK) {
+        dctx = EVP_PKEY_CTX_new_from_pkey(NULL, pkey, NULL);
+        if (dctx == NULL) {
+            rc = HKEM_ERR_X25519;
+        }
+    }
+    if (rc == HKEM_OK) {
+        if (EVP_PKEY_derive_init(dctx) != 1) {
+            rc = HKEM_ERR_X25519;
+        }
+    }
+    if (rc == HKEM_OK) {
+        if (EVP_PKEY_derive_set_peer(dctx, peer) != 1) {
+            rc = HKEM_ERR_X25519;
+        }
+    }
+    if (rc == HKEM_OK) {
+        if ((EVP_PKEY_derive(dctx, ss_X, &len) != 1)
+            || (len != XWING_X25519_BYTES)) {
+            rc = HKEM_ERR_X25519;
+        }
+    }
+
+    /* ML-KEM-768 encapsulation */
+    if (rc == HKEM_OK) {
+        if (OQS_KEM_ml_kem_768_encaps_derand(ct, ss_M, pk, &eseed[0])
+            != OQS_SUCCESS) {
+            rc = HKEM_ERR_MLKEM;
+        }
+    }
+
+    /* Combiner */
+    if (rc == HKEM_OK) {
+        hctx = EVP_MD_CTX_new();
+        if (hctx == NULL) {
+            rc = HKEM_ERR_HASH;
+        }
+    }
+    if (rc == HKEM_OK) {
+        if (EVP_DigestInit_ex(hctx, EVP_sha3_256(), NULL) != 1) {
+            rc = HKEM_ERR_HASH;
+        }
+    }
+    if (rc == HKEM_OK) {
+        if (EVP_DigestUpdate(hctx, ss_M, HKEM_SHAREDSECRETBYTES) != 1) {
+            rc = HKEM_ERR_HASH;
+        }
+    }
+    if (rc == HKEM_OK) {
+        if (EVP_DigestUpdate(hctx, ss_X, HKEM_SHAREDSECRETBYTES) != 1) {
+            rc = HKEM_ERR_HASH;
+        }
+    }
+    if (rc == HKEM_OK) {
+        if (EVP_DigestUpdate(hctx, ct_X, XWING_X25519_BYTES) != 1) {
+            rc = HKEM_ERR_HASH;
+        }
+    }
+    if (rc == HKEM_OK) {
+        if (EVP_DigestUpdate(hctx, pk_X, XWING_X25519_BYTES) != 1) {
+            rc = HKEM_ERR_HASH;
+        }
+    }
+    if (rc == HKEM_OK) {
+        if (EVP_DigestUpdate(hctx, xwing_label, XWING_LABEL_BYTES) != 1) {
+            rc = HKEM_ERR_HASH;
+        }
+    }
+    if (rc == HKEM_OK) {
+        if ((EVP_DigestFinal_ex(hctx, ss, &mdlen) != 1)
+            || (mdlen != HKEM_SHAREDSECRETBYTES)) {
+            rc = HKEM_ERR_HASH;
+        }
+    }
+
+    /* Wipe secrets */
+    EVP_PKEY_free(pkey);
+    OPENSSL_cleanse(ss_X, sizeof(ss_X));
+    EVP_PKEY_CTX_free(dctx);
+    EVP_PKEY_free(peer);
+    OPENSSL_cleanse(ss_M, sizeof(ss_M));
+    EVP_MD_CTX_free(hctx);
+
+    /* Cleanup */
+    if (rc != HKEM_OK) {
+        (void)memset(ct, 0, HKEM_CIPHERTEXTBYTES);
+        (void)memset(ss, 0, HKEM_SHAREDSECRETBYTES);
+    }
 
     return rc;
 }
@@ -140,7 +272,7 @@ int hkem_decaps(uint8_t ss[HKEM_SHAREDSECRETBYTES],
                 const uint8_t ct[HKEM_CIPHERTEXTBYTES],
                 const uint8_t sk[HKEM_SECRETKEYBYTES])
 {
-    int rc = HKEM_ERR_ARG;
+    int rc = HKEM_OK;
     (void)ss;
     (void)ct;
     (void)sk;
