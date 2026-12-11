@@ -4,7 +4,7 @@
  * Implements the small X-Wing API defined in hkem.h
  * All functions return HKEM_OK (0) on success or a negative HKEM_ERR_* code.
  *
- * Implements: FR-05, FR-08, FR-09, SEC-02, SEC-03, SEC-08
+ * Implements: FR-05, FR-07, FR-08, FR-09, IF-04, SEC-02, SEC-03, SEC-08
  *
  * Copyright (c) 2026 ion-
  * SPDX-License-Identifier: MIT
@@ -15,6 +15,7 @@
 #include <oqs/oqs.h>
 #include <openssl/evp.h>
 #include <openssl/crypto.h>
+#include <openssl/rand.h>
 #include "hkem.h"
 
 #define XWING_EXPANDED_BYTES  96U
@@ -38,9 +39,27 @@ _Static_assert((XWING_X25519_BYTES * 2U) == HKEM_ENCAPS_SEEDBYTES,
 int hkem_keygen(uint8_t pk[HKEM_PUBLICKEYBYTES],
                 uint8_t sk[HKEM_SECRETKEYBYTES])
 {
-    int rc = HKEM_ERR_ARG;
-    (void)pk;
-    (void)sk;
+    int     rc = HKEM_OK;
+    uint8_t seed[HKEM_KEYGEN_SEEDBYTES];
+
+    /* Random seed */
+    if (RAND_bytes(seed, (int)sizeof(seed)) != 1) {
+        rc = HKEM_ERR_RNG;
+    }
+
+    /* Key generation */
+    if (rc == HKEM_OK) {
+        rc = hkem_keygen_derand(pk, sk, seed);
+    }
+
+    /* Wipe secrets */
+    OPENSSL_cleanse(seed, sizeof(seed));
+
+    /* Cleanup */
+    if (rc != HKEM_OK) {
+        (void)memset(pk, 0, HKEM_PUBLICKEYBYTES);
+        (void)memset(sk, 0, HKEM_SECRETKEYBYTES);
+    }
 
     return rc;
 }
@@ -49,14 +68,14 @@ int hkem_keygen_derand(uint8_t pk[HKEM_PUBLICKEYBYTES],
                        uint8_t sk[HKEM_SECRETKEYBYTES],
                        const uint8_t seed[HKEM_KEYGEN_SEEDBYTES])
 {
-    int            rc       = HKEM_OK;
+    int            rc    = HKEM_OK;
     uint8_t        expanded[XWING_EXPANDED_BYTES];
     uint8_t        sk_M_tmp[OQS_KEM_ml_kem_768_length_secret_key];
-    const uint8_t *sk_X     = &expanded[XWING_MLKEM_SEEDBYTES];
-    uint8_t       *pk_X     = &pk[OQS_KEM_ml_kem_768_length_public_key];
-    EVP_MD_CTX    *xctx      = EVP_MD_CTX_new();
-    EVP_PKEY      *pkey     = NULL;
-    size_t         len      = XWING_X25519_BYTES;
+    const uint8_t *sk_X  = &expanded[XWING_MLKEM_SEEDBYTES];
+    uint8_t       *pk_X  = &pk[OQS_KEM_ml_kem_768_length_public_key];
+    EVP_MD_CTX    *xctx  = EVP_MD_CTX_new();
+    EVP_PKEY      *pkey  = NULL;
+    size_t         len   = XWING_X25519_BYTES;
 
     /* Seed expansion */
     if (xctx == NULL) {
@@ -124,10 +143,27 @@ int hkem_encaps(uint8_t ct[HKEM_CIPHERTEXTBYTES],
                 uint8_t ss[HKEM_SHAREDSECRETBYTES],
                 const uint8_t pk[HKEM_PUBLICKEYBYTES])
 {
-    int rc = HKEM_OK;
-    (void)ct;
-    (void)ss;
-    (void)pk;
+    int     rc = HKEM_OK;
+    uint8_t eseed[HKEM_ENCAPS_SEEDBYTES];
+
+    /* Random eseed */
+    if (RAND_bytes(eseed, (int)sizeof(eseed)) != 1) {
+        rc = HKEM_ERR_RNG;
+    }
+
+    /* Encapsulation */
+    if (rc == HKEM_OK) {
+        rc = hkem_encaps_derand(ct, ss, pk, eseed);
+    }
+
+    /* Wipe secrets */
+    OPENSSL_cleanse(eseed, sizeof(eseed));
+
+    /* Cleanup */
+    if (rc != HKEM_OK) {
+        (void)memset(ct, 0, HKEM_CIPHERTEXTBYTES);
+        (void)memset(ss, 0, HKEM_SHAREDSECRETBYTES);
+    }
 
     return rc;
 }
@@ -226,7 +262,7 @@ int hkem_encaps_derand(uint8_t ct[HKEM_CIPHERTEXTBYTES],
         }
     }
     if (rc == HKEM_OK) {
-        if (EVP_DigestUpdate(hctx, ss_X, HKEM_SHAREDSECRETBYTES) != 1) {
+        if (EVP_DigestUpdate(hctx, ss_X, XWING_X25519_BYTES) != 1) {
             rc = HKEM_ERR_HASH;
         }
     }
@@ -273,22 +309,22 @@ int hkem_decaps(uint8_t ss[HKEM_SHAREDSECRETBYTES],
                 const uint8_t ct[HKEM_CIPHERTEXTBYTES],
                 const uint8_t sk[HKEM_SECRETKEYBYTES])
 {
-    int             rc       = HKEM_OK;
-    uint8_t         expanded[XWING_EXPANDED_BYTES];
-    uint8_t         sk_M[OQS_KEM_ml_kem_768_length_secret_key];
-    uint8_t         pk_M_tmp[OQS_KEM_ml_kem_768_length_public_key];
-    uint8_t         ss_M[HKEM_SHAREDSECRETBYTES];
-    uint8_t         pk_X[XWING_X25519_BYTES];
-    uint8_t         ss_X[XWING_X25519_BYTES];
-    const uint8_t  *sk_X     = &expanded[XWING_MLKEM_SEEDBYTES];
-    const uint8_t  *ct_X     = &ct[OQS_KEM_ml_kem_768_length_ciphertext];
-    EVP_MD_CTX     *xctx     = EVP_MD_CTX_new();
-    EVP_PKEY       *pkey     = NULL;
-    EVP_PKEY       *peer     = NULL;
-    EVP_PKEY_CTX   *dctx     = NULL;
-    EVP_MD_CTX     *hctx     = NULL;
-    size_t          len      = XWING_X25519_BYTES;
-    unsigned int    mdlen    = 0U;
+    int            rc    = HKEM_OK;
+    uint8_t        expanded[XWING_EXPANDED_BYTES];
+    uint8_t        sk_M[OQS_KEM_ml_kem_768_length_secret_key];
+    uint8_t        pk_M_tmp[OQS_KEM_ml_kem_768_length_public_key];
+    uint8_t        ss_M[HKEM_SHAREDSECRETBYTES];
+    uint8_t        pk_X[XWING_X25519_BYTES];
+    uint8_t        ss_X[XWING_X25519_BYTES];
+    const uint8_t *sk_X  = &expanded[XWING_MLKEM_SEEDBYTES];
+    const uint8_t *ct_X  = &ct[OQS_KEM_ml_kem_768_length_ciphertext];
+    EVP_MD_CTX    *xctx  = EVP_MD_CTX_new();
+    EVP_PKEY      *pkey  = NULL;
+    EVP_PKEY      *peer  = NULL;
+    EVP_PKEY_CTX  *dctx  = NULL;
+    EVP_MD_CTX    *hctx  = NULL;
+    size_t         len   = XWING_X25519_BYTES;
+    unsigned int   mdlen = 0U;
 
     /* sk expansion */
     if (xctx == NULL) {
@@ -391,7 +427,7 @@ int hkem_decaps(uint8_t ss[HKEM_SHAREDSECRETBYTES],
         }
     }
     if (rc == HKEM_OK) {
-        if (EVP_DigestUpdate(hctx, ss_X, HKEM_SHAREDSECRETBYTES) != 1) {
+        if (EVP_DigestUpdate(hctx, ss_X, XWING_X25519_BYTES) != 1) {
             rc = HKEM_ERR_HASH;
         }
     }
