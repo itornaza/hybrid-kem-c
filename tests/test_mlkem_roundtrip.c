@@ -83,12 +83,13 @@ int main(void)
     rc = EXIT_SUCCESS; /* Reached only if everything passed */
 
 cleanup:
-    /* Free secrets (wiped first) */
+    /* Wipe secrets */
     if (kem != NULL) {
         OQS_MEM_secure_free(sk, kem->length_secret_key);
         OQS_MEM_secure_free(ss_enc, kem->length_shared_secret);
         OQS_MEM_secure_free(ss_dec, kem->length_shared_secret);
     }
+
     /* Free everything else */
     free(pk);
     free(ct);

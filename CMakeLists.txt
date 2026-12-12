@@ -16,17 +16,23 @@ enable_testing()
 add_library(test_util STATIC tests/test_util.c)
 target_link_libraries(test_util PUBLIC OQS::oqs)
 
+# mlkem tests
 foreach(name IN ITEMS roundtrip mismatch tamper interop)
   add_executable(test_mlkem_${name} tests/test_mlkem_${name}.c)
   target_link_libraries(test_mlkem_${name} PRIVATE test_util)
   add_test(NAME mlkem_${name} COMMAND test_mlkem_${name})
 endforeach()
-
 target_link_libraries(test_mlkem_interop PRIVATE OpenSSL::Crypto)
 
+# hkem library
 add_library(hkem STATIC src/hkem.c)
 target_include_directories(hkem PUBLIC include)
 target_link_libraries(hkem PUBLIC OQS::oqs OpenSSL::Crypto)
+
+# hkem tests
+add_executable(test_hkem_roundtrip tests/test_hkem_roundtrip.c)
+target_link_libraries(test_hkem_roundtrip PRIVATE hkem)
+add_test(NAME hkem_roundtrip COMMAND test_hkem_roundtrip)
 
 # Lint targets (QUAL-06, QUAL-07)
 find_program(CPPCHECK_EXE cppcheck)
@@ -40,13 +46,14 @@ list(TRANSFORM OQS_INC PREPEND "-I")
 set(MISRA_SOURCES
     ${CMAKE_SOURCE_DIR}/src/hkem.c)
 
-# clang-tidy cert-*: tests and M0 program
+# clang-tidy cert-*: tests
 set(TIDY_SOURCES
     ${CMAKE_SOURCE_DIR}/tests/test_mlkem_roundtrip.c
     ${CMAKE_SOURCE_DIR}/tests/test_mlkem_mismatch.c
     ${CMAKE_SOURCE_DIR}/tests/test_mlkem_tamper.c
     ${CMAKE_SOURCE_DIR}/tests/test_util.c
-    ${CMAKE_SOURCE_DIR}/tests/test_mlkem_interop.c)
+    ${CMAKE_SOURCE_DIR}/tests/test_mlkem_interop.c
+    ${CMAKE_SOURCE_DIR}/tests/test_hkem_roundtrip.c)
 
 if(CPPCHECK_EXE AND MISRA_SOURCES)
   file(WRITE ${CMAKE_BINARY_DIR}/misra.json
