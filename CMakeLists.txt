@@ -34,6 +34,11 @@ add_executable(test_hkem_roundtrip tests/test_hkem_roundtrip.c)
 target_link_libraries(test_hkem_roundtrip PRIVATE hkem)
 add_test(NAME hkem_roundtrip COMMAND test_hkem_roundtrip)
 
+add_executable(test_hkem_x25519_zero tests/test_hkem_x25519_zero.c)
+target_include_directories(test_hkem_x25519_zero PRIVATE src)
+target_link_libraries(test_hkem_x25519_zero PRIVATE hkem)
+add_test(NAME hkem_x25519_zero COMMAND test_hkem_x25519_zero)
+
 # Lint targets (QUAL-06, QUAL-07)
 find_program(CPPCHECK_EXE cppcheck)
 find_program(CLANG_TIDY_EXE clang-tidy)
@@ -53,7 +58,8 @@ set(TIDY_SOURCES
     ${CMAKE_SOURCE_DIR}/tests/test_mlkem_tamper.c
     ${CMAKE_SOURCE_DIR}/tests/test_util.c
     ${CMAKE_SOURCE_DIR}/tests/test_mlkem_interop.c
-    ${CMAKE_SOURCE_DIR}/tests/test_hkem_roundtrip.c)
+    ${CMAKE_SOURCE_DIR}/tests/test_hkem_roundtrip.c
+    ${CMAKE_SOURCE_DIR}/tests/test_hkem_x25519_zero.c)
 
 if(CPPCHECK_EXE AND MISRA_SOURCES)
   file(WRITE ${CMAKE_BINARY_DIR}/misra.json
