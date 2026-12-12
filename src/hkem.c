@@ -10,18 +10,13 @@
  * SPDX-License-Identifier: MIT
  */
 
-#include <common.h>
 #include <string.h>
 #include <oqs/oqs.h>
 #include <openssl/evp.h>
 #include <openssl/crypto.h>
 #include <openssl/rand.h>
 #include "hkem.h"
-
-#define XWING_EXPANDED_BYTES  96U
-#define XWING_MLKEM_SEEDBYTES 64U
-#define XWING_X25519_BYTES    32U
-#define XWING_LABEL_BYTES     6U
+#include "xwing_params.h"
 
 static const uint8_t xwing_label[XWING_LABEL_BYTES] = {
     0x5c, 0x2e, 0x2f, 0x2f, 0x5e, 0x5c
