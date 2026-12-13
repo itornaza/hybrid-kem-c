@@ -147,6 +147,10 @@ Homebrew installs `llvm` keg-only, so `clang-tidy` is not on `PATH`. Point CMake
 
 All external sources are listed in [SOURCES.md](docs/SOURCES.md).
 
+## GenAI statement
+
+The README.md and systems engineering documents in docs/ (requirements, interface control, verification, etc) were drafted with the help of AI assistants (Grok), and reviewed, corrected and approved by me. All source code and tests were written by me. I only used AI assistants (Grok) to review my code, explain concepts and standards, and run shell commands, but not to write code. Funded work will follow the same rule.
+
 ## License
 
 MIT. See [LICENSE](LICENSE). Copyright (c) 2026 ion-.
