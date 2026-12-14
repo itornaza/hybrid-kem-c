@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set dependency paths
         run: |
@@ -39,7 +39,7 @@ jobs:
 
       - name: Restore dependencies
         id: cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/deps
           key: deps-ubuntu-24.04-openssl-${{ env.OPENSSL_VERSION }}-liboqs-${{ env.LIBOQS_VERSION }}
