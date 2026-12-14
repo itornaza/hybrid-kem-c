@@ -23,14 +23,21 @@ static const uint8_t xwing_label[XWING_LABEL_BYTES] = {
     0x5c, 0x2e, 0x2f, 0x2f, 0x5e, 0x5c
 };
 
+/* Internal buffer layouts */
 _Static_assert((XWING_MLKEM_SEEDBYTES + XWING_X25519_BYTES)
                == XWING_EXPANDED_BYTES, "expanded layout");
+_Static_assert((XWING_X25519_BYTES * 2U) == HKEM_ENCAPS_SEEDBYTES,
+               "eseed layout");
+
+/* Interface contract with liboqs (see ICD) */
 _Static_assert(((size_t)OQS_KEM_ml_kem_768_length_public_key
                + XWING_X25519_BYTES) == HKEM_PUBLICKEYBYTES, "pk layout");
 _Static_assert(((size_t)OQS_KEM_ml_kem_768_length_ciphertext
                + XWING_X25519_BYTES) == HKEM_CIPHERTEXTBYTES, "ct layout");
-_Static_assert((XWING_X25519_BYTES * 2U) == HKEM_ENCAPS_SEEDBYTES,
-               "eseed layout");
+_Static_assert((size_t)OQS_KEM_ml_kem_768_length_keypair_seed
+               == XWING_MLKEM_SEEDBYTES, "keypair seed");
+_Static_assert((size_t)OQS_KEM_ml_kem_768_length_encaps_seed
+               == (HKEM_ENCAPS_SEEDBYTES - XWING_X25519_BYTES), "encaps seed");
 
 int hkem_keygen(uint8_t pk[HKEM_PUBLICKEYBYTES],
                 uint8_t sk[HKEM_SECRETKEYBYTES])
@@ -185,12 +192,10 @@ int hkem_encaps_derand(uint8_t ct[HKEM_CIPHERTEXTBYTES],
     /* X25519 encapsulation */
 
     /* Generate ek_X */
-    if (rc == HKEM_OK) {
-        pkey = EVP_PKEY_new_raw_private_key(EVP_PKEY_X25519, NULL,
-                                            ek_X, XWING_X25519_BYTES);
-        if (pkey == NULL) {
-            rc = HKEM_ERR_X25519;
-        }
+    pkey = EVP_PKEY_new_raw_private_key(EVP_PKEY_X25519, NULL,
+                                        ek_X, XWING_X25519_BYTES);
+    if (pkey == NULL) {
+        rc = HKEM_ERR_X25519;
     }
 
     /* Generate ct_X */

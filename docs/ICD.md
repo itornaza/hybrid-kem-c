@@ -66,15 +66,21 @@ _Static_assert(HKEM_PUBLICKEYBYTES == 1184U + 32U, "X-Wing pk size");
 _Static_assert(HKEM_CIPHERTEXTBYTES == 1088U + 32U, "X-Wing ct size");
 _Static_assert(HKEM_SECRETKEYBYTES == 32U, "X-Wing sk size");
 _Static_assert(HKEM_SHAREDSECRETBYTES == 32U, "X-Wing ss size");
+_Static_assert(HKEM_SECRETKEYBYTES == HKEM_KEYGEN_SEEDBYTES,
+               "sk is a copy of seed");
 ```
 
 Compile-time checks that use liboqs constants go in the library's .c file, so the public header does not depend on liboqs:
 
 ```c
-_Static_assert(OQS_KEM_ml_kem_768_length_public_key + 32 == HKEM_PUBLICKEYBYTES, "pk");
-_Static_assert(OQS_KEM_ml_kem_768_length_ciphertext + 32 == HKEM_CIPHERTEXTBYTES, "ct");
-_Static_assert(OQS_KEM_ml_kem_768_length_keypair_seed == 64, "keypair seed");
-_Static_assert(OQS_KEM_ml_kem_768_length_encaps_seed + 32 == HKEM_ENCAPS_SEEDBYTES, "eseed");
+_Static_assert(((size_t)OQS_KEM_ml_kem_768_length_public_key
+               + XWING_X25519_BYTES) == HKEM_PUBLICKEYBYTES, "pk layout");
+_Static_assert(((size_t)OQS_KEM_ml_kem_768_length_ciphertext
+               + XWING_X25519_BYTES) == HKEM_CIPHERTEXTBYTES, "ct layout");
+_Static_assert((size_t)OQS_KEM_ml_kem_768_length_keypair_seed
+               == XWING_MLKEM_SEEDBYTES, "keypair seed");
+_Static_assert((size_t)OQS_KEM_ml_kem_768_length_encaps_seed
+               == (HKEM_ENCAPS_SEEDBYTES - XWING_X25519_BYTES), "encaps seed");
 ```
 
 ### 2.1 Return codes
