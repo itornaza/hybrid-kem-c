@@ -45,9 +45,16 @@ int hkem_keygen(uint8_t pk[HKEM_PUBLICKEYBYTES],
     int     rc = HKEM_OK;
     uint8_t seed[HKEM_KEYGEN_SEEDBYTES];
 
+    /* Argument checks */
+    if ((pk == NULL) || (sk == NULL)) {
+        rc = HKEM_ERR_ARG;
+    }
+
     /* Random seed */
-    if (RAND_priv_bytes(seed, (int)sizeof(seed)) != 1) {
-        rc = HKEM_ERR_RNG;
+    if (rc == HKEM_OK) {
+        if (RAND_priv_bytes(seed, (int)sizeof(seed)) != 1) {
+            rc = HKEM_ERR_RNG;
+        }
     }
 
     /* Key generation */
@@ -59,7 +66,7 @@ int hkem_keygen(uint8_t pk[HKEM_PUBLICKEYBYTES],
     OPENSSL_cleanse(seed, sizeof(seed));
 
     /* Cleanup */
-    if (rc != HKEM_OK) {
+    if ((rc != HKEM_OK) && (rc != HKEM_ERR_ARG)) {
         (void)memset(pk, 0, HKEM_PUBLICKEYBYTES);
         OPENSSL_cleanse(sk, HKEM_SECRETKEYBYTES);
     }
@@ -75,14 +82,23 @@ int hkem_keygen_derand(uint8_t pk[HKEM_PUBLICKEYBYTES],
     uint8_t        expanded[XWING_EXPANDED_BYTES];
     uint8_t        sk_M_tmp[OQS_KEM_ml_kem_768_length_secret_key];
     const uint8_t *sk_X  = &expanded[XWING_MLKEM_SEEDBYTES];
-    uint8_t       *pk_X  = &pk[OQS_KEM_ml_kem_768_length_public_key];
-    EVP_MD_CTX    *xctx  = EVP_MD_CTX_new();
+    uint8_t       *pk_X  = NULL;
+    EVP_MD_CTX    *xctx  = NULL;
     EVP_PKEY      *pkey  = NULL;
     size_t         len   = XWING_X25519_BYTES;
 
+    /* Argument checks */
+    if ((pk == NULL) || (sk == NULL) || (seed == NULL)) {
+        rc = HKEM_ERR_ARG;
+    }
+
     /* Seed expansion */
-    if (xctx == NULL) {
-        rc = HKEM_ERR_HASH;
+    if (rc == HKEM_OK) {
+        pk_X = &pk[OQS_KEM_ml_kem_768_length_public_key];
+        xctx = EVP_MD_CTX_new();
+        if (xctx == NULL) {
+            rc = HKEM_ERR_HASH;
+        }
     }
     if (rc == HKEM_OK) {
         if (EVP_DigestInit_ex(xctx, EVP_shake256(), NULL) != 1) {
@@ -135,7 +151,7 @@ int hkem_keygen_derand(uint8_t pk[HKEM_PUBLICKEYBYTES],
     EVP_PKEY_free(pkey);
 
     /* Cleanup */
-    if (rc != HKEM_OK) {
+    if ((rc != HKEM_OK) && (rc != HKEM_ERR_ARG)) {
         (void)memset(pk, 0, HKEM_PUBLICKEYBYTES);
     }
 
@@ -149,9 +165,16 @@ int hkem_encaps(uint8_t ct[HKEM_CIPHERTEXTBYTES],
     int     rc = HKEM_OK;
     uint8_t eseed[HKEM_ENCAPS_SEEDBYTES];
 
+    /* Argument checks */
+    if ((ct == NULL) || (ss == NULL) || (pk == NULL)) {
+        rc = HKEM_ERR_ARG;
+    }
+
     /* Random eseed */
-    if (RAND_priv_bytes(eseed, (int)sizeof(eseed)) != 1) {
-        rc = HKEM_ERR_RNG;
+    if (rc == HKEM_OK) {
+        if (RAND_priv_bytes(eseed, (int)sizeof(eseed)) != 1) {
+            rc = HKEM_ERR_RNG;
+        }
     }
 
     /* Encapsulation */
@@ -163,7 +186,7 @@ int hkem_encaps(uint8_t ct[HKEM_CIPHERTEXTBYTES],
     OPENSSL_cleanse(eseed, sizeof(eseed));
 
     /* Cleanup */
-    if (rc != HKEM_OK) {
+    if ((rc != HKEM_OK) && (rc != HKEM_ERR_ARG)) {
         (void)memset(ct, 0, HKEM_CIPHERTEXTBYTES);
         OPENSSL_cleanse(ss, HKEM_SHAREDSECRETBYTES);
     }
@@ -179,9 +202,9 @@ int hkem_encaps_derand(uint8_t ct[HKEM_CIPHERTEXTBYTES],
     int            rc    = HKEM_OK;
     uint8_t        ss_X[XWING_X25519_BYTES];
     uint8_t        ss_M[HKEM_SHAREDSECRETBYTES];
-    const uint8_t *pk_X  = &pk[OQS_KEM_ml_kem_768_length_public_key];
-    const uint8_t *ek_X  = &eseed[XWING_X25519_BYTES];
-    uint8_t       *ct_X  = &ct[OQS_KEM_ml_kem_768_length_ciphertext];
+    const uint8_t *pk_X  = NULL;
+    const uint8_t *ek_X  = NULL;
+    uint8_t       *ct_X  = NULL;
     EVP_PKEY      *pkey  = NULL;
     EVP_PKEY      *peer  = NULL;
     EVP_PKEY_CTX  *dctx  = NULL;
@@ -189,13 +212,23 @@ int hkem_encaps_derand(uint8_t ct[HKEM_CIPHERTEXTBYTES],
     size_t         len   = XWING_X25519_BYTES;
     unsigned int   mdlen = 0U;
 
+    /* Argument checks */
+    if ((ct == NULL) || (ss == NULL) || (pk == NULL) || (eseed == NULL)) {
+        rc = HKEM_ERR_ARG;
+    }
+
     /* X25519 encapsulation */
 
     /* Generate ek_X */
-    pkey = EVP_PKEY_new_raw_private_key(EVP_PKEY_X25519, NULL,
-                                        ek_X, XWING_X25519_BYTES);
-    if (pkey == NULL) {
-        rc = HKEM_ERR_X25519;
+    if (rc == HKEM_OK) {
+        pk_X = &pk[OQS_KEM_ml_kem_768_length_public_key];
+        ct_X = &ct[OQS_KEM_ml_kem_768_length_ciphertext];
+        ek_X = &eseed[XWING_X25519_BYTES];
+        pkey = EVP_PKEY_new_raw_private_key(EVP_PKEY_X25519, NULL,
+                                            ek_X, XWING_X25519_BYTES);
+        if (pkey == NULL) {
+            rc = HKEM_ERR_X25519;
+        }
     }
 
     /* Generate ct_X */
@@ -298,7 +331,7 @@ int hkem_encaps_derand(uint8_t ct[HKEM_CIPHERTEXTBYTES],
     EVP_MD_CTX_free(hctx);
 
     /* Cleanup */
-    if (rc != HKEM_OK) {
+    if ((rc != HKEM_OK) && (rc != HKEM_ERR_ARG)) {
         (void)memset(ct, 0, HKEM_CIPHERTEXTBYTES);
         OPENSSL_cleanse(ss, HKEM_SHAREDSECRETBYTES);
     }
@@ -318,8 +351,8 @@ int hkem_decaps(uint8_t ss[HKEM_SHAREDSECRETBYTES],
     uint8_t        pk_X[XWING_X25519_BYTES];
     uint8_t        ss_X[XWING_X25519_BYTES];
     const uint8_t *sk_X  = &expanded[XWING_MLKEM_SEEDBYTES];
-    const uint8_t *ct_X  = &ct[OQS_KEM_ml_kem_768_length_ciphertext];
-    EVP_MD_CTX    *xctx  = EVP_MD_CTX_new();
+    const uint8_t *ct_X  = NULL;
+    EVP_MD_CTX    *xctx  = NULL;
     EVP_PKEY      *pkey  = NULL;
     EVP_PKEY      *peer  = NULL;
     EVP_PKEY_CTX  *dctx  = NULL;
@@ -327,9 +360,18 @@ int hkem_decaps(uint8_t ss[HKEM_SHAREDSECRETBYTES],
     size_t         len   = XWING_X25519_BYTES;
     unsigned int   mdlen = 0U;
 
+    /* Argument checks */
+    if ((ss == NULL) || (ct == NULL) || (sk == NULL)) {
+        rc = HKEM_ERR_ARG;
+    }
+
     /* sk expansion */
-    if (xctx == NULL) {
-        rc = HKEM_ERR_HASH;
+    if (rc == HKEM_OK) {
+        ct_X = &ct[OQS_KEM_ml_kem_768_length_ciphertext];
+        xctx = EVP_MD_CTX_new();
+        if (xctx == NULL) {
+            rc = HKEM_ERR_HASH;
+        }
     }
     if (rc == HKEM_OK) {
         if (EVP_DigestInit_ex(xctx, EVP_shake256(), NULL) != 1) {
@@ -466,7 +508,7 @@ int hkem_decaps(uint8_t ss[HKEM_SHAREDSECRETBYTES],
     EVP_MD_CTX_free(hctx);
 
     /* Cleanup */
-    if (rc != HKEM_OK) {
+    if ((rc != HKEM_OK) && (rc != HKEM_ERR_ARG)) {
         OPENSSL_cleanse(ss, HKEM_SHAREDSECRETBYTES);
     }
 
