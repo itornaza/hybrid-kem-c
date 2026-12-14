@@ -10,6 +10,7 @@
  * SPDX-License-Identifier: MIT
  */
 
+#include <stddef.h>
 #include <string.h>
 #include <oqs/oqs.h>
 #include <openssl/evp.h>
@@ -38,7 +39,7 @@ int hkem_keygen(uint8_t pk[HKEM_PUBLICKEYBYTES],
     uint8_t seed[HKEM_KEYGEN_SEEDBYTES];
 
     /* Random seed */
-    if (RAND_bytes(seed, (int)sizeof(seed)) != 1) {
+    if (RAND_priv_bytes(seed, (int)sizeof(seed)) != 1) {
         rc = HKEM_ERR_RNG;
     }
 
@@ -53,7 +54,7 @@ int hkem_keygen(uint8_t pk[HKEM_PUBLICKEYBYTES],
     /* Cleanup */
     if (rc != HKEM_OK) {
         (void)memset(pk, 0, HKEM_PUBLICKEYBYTES);
-        (void)memset(sk, 0, HKEM_SECRETKEYBYTES);
+        OPENSSL_cleanse(sk, HKEM_SECRETKEYBYTES);
     }
 
     return rc;
@@ -142,7 +143,7 @@ int hkem_encaps(uint8_t ct[HKEM_CIPHERTEXTBYTES],
     uint8_t eseed[HKEM_ENCAPS_SEEDBYTES];
 
     /* Random eseed */
-    if (RAND_bytes(eseed, (int)sizeof(eseed)) != 1) {
+    if (RAND_priv_bytes(eseed, (int)sizeof(eseed)) != 1) {
         rc = HKEM_ERR_RNG;
     }
 
@@ -157,7 +158,7 @@ int hkem_encaps(uint8_t ct[HKEM_CIPHERTEXTBYTES],
     /* Cleanup */
     if (rc != HKEM_OK) {
         (void)memset(ct, 0, HKEM_CIPHERTEXTBYTES);
-        (void)memset(ss, 0, HKEM_SHAREDSECRETBYTES);
+        OPENSSL_cleanse(ss, HKEM_SHAREDSECRETBYTES);
     }
 
     return rc;
@@ -294,7 +295,7 @@ int hkem_encaps_derand(uint8_t ct[HKEM_CIPHERTEXTBYTES],
     /* Cleanup */
     if (rc != HKEM_OK) {
         (void)memset(ct, 0, HKEM_CIPHERTEXTBYTES);
-        (void)memset(ss, 0, HKEM_SHAREDSECRETBYTES);
+        OPENSSL_cleanse(ss, HKEM_SHAREDSECRETBYTES);
     }
 
     return rc;
@@ -461,7 +462,7 @@ int hkem_decaps(uint8_t ss[HKEM_SHAREDSECRETBYTES],
 
     /* Cleanup */
     if (rc != HKEM_OK) {
-        (void)memset(ss, 0, HKEM_SHAREDSECRETBYTES);
+        OPENSSL_cleanse(ss, HKEM_SHAREDSECRETBYTES);
     }
 
     return rc;

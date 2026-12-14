@@ -4,7 +4,7 @@
  * Tests that HKEM encaps and decaps agree, and that two encaps on the same key
  * give different results.
  *
- * Verifies: FR-05, FR-07
+ * Verifies: FR-05 (partial), FR-07
  *
  * Copyright (c) 2026 ion-
  * SPDX-License-Identifier: MIT
