@@ -1,5 +1,7 @@
 # hybrid-kem-c
 
+[![CI](https://github.com/itornaza/hybrid-kem-c/actions/workflows/ci.yml/badge.svg)](https://github.com/itornaza/hybrid-kem-c/actions/workflows/ci.yml)
+
 Hybrid X25519 + ML-KEM-768 key exchange in C, built and verified the systems engineering way.
 
 ## What it is

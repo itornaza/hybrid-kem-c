@@ -16,6 +16,7 @@ This plan states how each requirement in [SRS.md](SRS.md) (System Requirements S
 ## 2. Test environment
 
 - Build: CMake, `-std=c11 -Wall -Wextra -Wpedantic -Werror`; the `asan` CMake preset (Debug build type) adds AddressSanitizer (ASan) and UndefinedBehaviorSanitizer (UBSan).
+- Continuous integration: GitHub Actions ([ci.yml](../.github/workflows/ci.yml)) runs the `all` and `asan` CMake workflows with clang on Ubuntu 24.04 on every push and pull request to `master`. It builds the pinned OpenSSL and liboqs from source, checking the OpenSSL tarball's SHA-256 and the liboqs tag commit. LeakSanitizer runs here, because Apple clang on arm64 macOS does not support it. `tidy` and `misra` findings are reported but do not fail the run.
 - Pinned dependencies: liboqs (Open Quantum Safe) 0.16.0 ([S6](SOURCES.md#s6)), OpenSSL 3.5.10 ([S7](SOURCES.md#s7)), wolfSSL 5.9.4 ([S8](SOURCES.md#s8)), X-Wing draft -11 ([S1](SOURCES.md#s1)) (see [ICD.md](ICD.md) (Interface Control Document) section 6). [README.md](../README.md) records the compiler and tool versions.
 - Static analysis tool versions (cppcheck and clang-tidy) are recorded in [README.md](../README.md) at each milestone review, like the other pins.
 
