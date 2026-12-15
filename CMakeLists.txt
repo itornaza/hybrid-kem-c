@@ -30,14 +30,22 @@ target_include_directories(hkem PUBLIC include)
 target_link_libraries(hkem PUBLIC OQS::oqs OpenSSL::Crypto)
 
 # hkem tests
+
+# hkem_roundtrip
 add_executable(test_hkem_roundtrip tests/test_hkem_roundtrip.c)
 target_link_libraries(test_hkem_roundtrip PRIVATE hkem)
 add_test(NAME hkem_roundtrip COMMAND test_hkem_roundtrip)
 
+# hkem_x25519_zero
 add_executable(test_hkem_x25519_zero tests/test_hkem_x25519_zero.c)
 target_include_directories(test_hkem_x25519_zero PRIVATE src)
 target_link_libraries(test_hkem_x25519_zero PRIVATE hkem)
 add_test(NAME hkem_x25519_zero COMMAND test_hkem_x25519_zero)
+
+# hkem_null_args
+add_executable(test_hkem_null_args tests/test_hkem_null_args.c)
+target_link_libraries(test_hkem_null_args PRIVATE hkem)
+add_test(NAME hkem_null_args COMMAND test_hkem_null_args)
 
 # Lint targets (QUAL-06, QUAL-07)
 find_program(CPPCHECK_EXE cppcheck)
@@ -59,7 +67,8 @@ set(TIDY_SOURCES
     ${CMAKE_SOURCE_DIR}/tests/test_util.c
     ${CMAKE_SOURCE_DIR}/tests/test_mlkem_interop.c
     ${CMAKE_SOURCE_DIR}/tests/test_hkem_roundtrip.c
-    ${CMAKE_SOURCE_DIR}/tests/test_hkem_x25519_zero.c)
+    ${CMAKE_SOURCE_DIR}/tests/test_hkem_x25519_zero.c
+    ${CMAKE_SOURCE_DIR}/tests/test_hkem_null_args.c)
 
 if(CPPCHECK_EXE AND MISRA_SOURCES)
   file(WRITE ${CMAKE_BINARY_DIR}/misra.json
