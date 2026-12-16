@@ -47,6 +47,11 @@ add_executable(test_hkem_null_args tests/test_hkem_null_args.c)
 target_link_libraries(test_hkem_null_args PRIVATE hkem)
 add_test(NAME hkem_null_args COMMAND test_hkem_null_args)
 
+# hkem_vectors
+add_executable(test_hkem_vectors tests/test_hkem_vectors.c)
+target_link_libraries(test_hkem_vectors PRIVATE hkem)
+add_test(NAME hkem_vectors COMMAND test_hkem_vectors)
+
 # Lint targets (QUAL-06, QUAL-07)
 find_program(CPPCHECK_EXE cppcheck)
 find_program(CLANG_TIDY_EXE clang-tidy)
@@ -68,7 +73,8 @@ set(TIDY_SOURCES
     ${CMAKE_SOURCE_DIR}/tests/test_mlkem_interop.c
     ${CMAKE_SOURCE_DIR}/tests/test_hkem_roundtrip.c
     ${CMAKE_SOURCE_DIR}/tests/test_hkem_x25519_zero.c
-    ${CMAKE_SOURCE_DIR}/tests/test_hkem_null_args.c)
+    ${CMAKE_SOURCE_DIR}/tests/test_hkem_null_args.c
+    ${CMAKE_SOURCE_DIR}/tests/test_hkem_vectors.c)
 
 if(CPPCHECK_EXE AND MISRA_SOURCES)
   file(WRITE ${CMAKE_BINARY_DIR}/misra.json
