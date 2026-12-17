@@ -45,6 +45,7 @@ _Static_assert((size_t)OQS_KEM_ml_kem_768_length_keypair_seed
 _Static_assert((size_t)OQS_KEM_ml_kem_768_length_encaps_seed
                == (HKEM_ENCAPS_SEEDBYTES - XWING_X25519_BYTES), "encaps seed");
 
+/* cppcheck-suppress misra-c2012-8.7 ; DV-05 public API declared in hkem.h */
 int hkem_keygen(uint8_t pk[HKEM_PUBLICKEYBYTES],
                 uint8_t sk[HKEM_SECRETKEYBYTES])
 {
@@ -164,6 +165,7 @@ int hkem_keygen_derand(uint8_t pk[HKEM_PUBLICKEYBYTES],
     return rc;
 }
 
+/* cppcheck-suppress misra-c2012-8.7 ; DV-05 public API declared in hkem.h */
 int hkem_encaps(uint8_t ct[HKEM_CIPHERTEXTBYTES],
                 uint8_t ss[HKEM_SHAREDSECRETBYTES],
                 const uint8_t pk[HKEM_PUBLICKEYBYTES])
@@ -273,6 +275,7 @@ int hkem_encaps_derand(uint8_t ct[HKEM_CIPHERTEXTBYTES],
     return rc;
 }
 
+/* cppcheck-suppress misra-c2012-8.7 ; DV-05 public API declared in hkem.h */
 int hkem_decaps(uint8_t ss[HKEM_SHAREDSECRETBYTES],
                 const uint8_t ct[HKEM_CIPHERTEXTBYTES],
                 const uint8_t sk[HKEM_SECRETKEYBYTES])
