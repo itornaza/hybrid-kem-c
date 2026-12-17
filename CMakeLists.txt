@@ -52,6 +52,20 @@ add_executable(test_hkem_vectors tests/test_hkem_vectors.c)
 target_link_libraries(test_hkem_vectors PRIVATE hkem)
 add_test(NAME hkem_vectors COMMAND test_hkem_vectors)
 
+# hkem_tamper
+add_executable(test_hkem_tamper tests/test_hkem_tamper.c)
+target_link_libraries(test_hkem_tamper PRIVATE hkem)
+add_test(NAME hkem_tamper COMMAND test_hkem_tamper)
+
+# hkem_alias
+add_executable(test_hkem_alias tests/test_hkem_alias.c)
+target_link_libraries(test_hkem_alias PRIVATE hkem)
+add_test(NAME hkem_alias COMMAND test_hkem_alias)
+
+# hkem_bench
+add_executable(bench_hkem bench/bench_hkem.c)
+target_link_libraries(bench_hkem PRIVATE hkem)
+
 # Lint targets (QUAL-06, QUAL-07)
 find_program(CPPCHECK_EXE cppcheck)
 find_program(CLANG_TIDY_EXE clang-tidy)
@@ -74,7 +88,10 @@ set(TIDY_SOURCES
     ${CMAKE_SOURCE_DIR}/tests/test_hkem_roundtrip.c
     ${CMAKE_SOURCE_DIR}/tests/test_hkem_x25519_zero.c
     ${CMAKE_SOURCE_DIR}/tests/test_hkem_null_args.c
-    ${CMAKE_SOURCE_DIR}/tests/test_hkem_vectors.c)
+    ${CMAKE_SOURCE_DIR}/tests/test_hkem_vectors.c
+    ${CMAKE_SOURCE_DIR}/tests/test_hkem_tamper.c
+    ${CMAKE_SOURCE_DIR}/tests/test_hkem_alias.c
+    ${CMAKE_SOURCE_DIR}/bench/bench_hkem.c)
 
 if(CPPCHECK_EXE AND MISRA_SOURCES)
   file(WRITE ${CMAKE_BINARY_DIR}/misra.json

@@ -8,6 +8,8 @@ misra_c_2012__headlines_for_cppcheck*.txt
 .DS_Store
 
 # Build output
+build-asan/
+build-release/
 build/
 *.o
 *.a
@@ -15,8 +17,6 @@ build/
 *.dylib
 *.dSYM/
 
-# ASan output
-build-asan/
 
 # Editors
 .vscode/
