@@ -113,6 +113,24 @@ The library's own code does not branch on secret data or use it to index memory.
 
 OpenSSL 3.5 rejects an all-zero X25519 shared secret, which RFC 7748 section 6.1 allows ([S3](docs/SOURCES.md#s3)). As a result, `hkem_encaps` with a small-order X25519 public key, or `hkem_decaps` with a small-order X25519 ciphertext, returns `HKEM_ERR_X25519` instead of a shared secret. This reveals nothing secret, because whether a point has small order is public. A tampered ML-KEM-768 ciphertext still never causes an error (implicit rejection). See [ICD.md](docs/ICD.md) section 4.6.
 
+## Benchmarks
+
+Median of 1,000 runs after a 100-run warmup (`bench/bench_hkem.c`, C11 `timespec_get`, 1 us granularity on macOS):
+
+| Operation | Median |
+|---|---|
+| `hkem_keygen` | 46 us |
+| `hkem_encaps` | 65 us |
+| `hkem_decaps` | 79 us |
+
+Environment: Apple M2 Max (arm64), macOS 26.7.3, Apple clang 21.0.0 (`clang-2100.5.3.3`), CMake `Release` (`-O3`), OpenSSL 3.5.10, liboqs 0.16.0. `hkem_decaps` is ~14 us slower than `hkem_encaps` because it re-expands the 32-byte seed into `sk_M` on every call.
+
+To reproduce (add `--preset local` or `-DCMAKE_PREFIX_PATH` / `-DOPENSSL_ROOT_DIR` if dependencies are in custom paths):
+
+```sh
+cmake -B build-release -DCMAKE_BUILD_TYPE=Release && cmake --build build-release --target bench_hkem && ./build-release/bench_hkem
+```
+
 ## Milestones
 
 | Milestone               | Scope                                                                                                                                                              |
@@ -137,7 +155,7 @@ Pinned versions, re-checked at each milestone review:
 | OpenSSL | 3.5.10 (3.5 LTS) ([S7](docs/SOURCES.md#s7)) | X25519, SHA3-256, SHAKE256, RNG; native ML-KEM for interop |
 | wolfSSL | 5.9.4, built with `--enable-mlkem` ([S8](docs/SOURCES.md#s8)) | M2 interop only |
 | X-Wing draft | draft-connolly-cfrg-xwing-kem-11 ([S1](docs/SOURCES.md#s1)) | Construction and test vectors |
-| Toolchain | CMake 4.5.1 (3.25+ required), Apple clang 21.0.0 (clang-2100.4.1.1), C11 | Versions as of the M0 review |
+| Toolchain | CMake 4.5.1 (3.25+ required), Apple clang 21.0.0 (clang-2100.5.3.3), C11 | Versions as of the MR1 review |
 | cppcheck | 2.22.0, with the `misra.py` add-on ([S13](docs/SOURCES.md#s13)); run with `--std=c11` | MISRA C:2012 static analysis |
 | clang-tidy | LLVM 23.1.7 (Homebrew `llvm`) ([S14](docs/SOURCES.md#s14)) | SEI CERT C subset (`cert-*`), separate from MISRA |
 
