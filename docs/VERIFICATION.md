@@ -16,7 +16,7 @@ This plan states how each requirement in [SRS.md](SRS.md) (System Requirements S
 ## 2. Test environment
 
 - Build: CMake, `-std=c11 -Wall -Wextra -Wpedantic -Werror`; the `asan` CMake preset (Debug build type) adds AddressSanitizer (ASan) and UndefinedBehaviorSanitizer (UBSan).
-- Continuous integration: GitHub Actions ([ci.yml](../.github/workflows/ci.yml)) runs the `all` and `asan` CMake workflows with clang on Ubuntu 24.04 on every push and pull request to `master`. It builds the pinned OpenSSL and liboqs from source, checking the OpenSSL tarball's SHA-256 and the liboqs tag commit. LeakSanitizer runs here, because Apple clang on arm64 macOS does not support it. `tidy` and `misra` findings are reported but do not fail the run.
+- Continuous integration: GitHub Actions ([ci.yml](../.github/workflows/ci.yml)) runs the `all` and `asan` CMake workflows with clang on Ubuntu 24.04 on every push and pull request to `master`. It builds the pinned OpenSSL and liboqs from source, checking the OpenSSL tarball's SHA-256 and the liboqs tag commit. LeakSanitizer runs here, because Apple clang on arm64 macOS does not support it. `misra` fails the run on un-suppressed findings (`--error-exitcode=1`); `tidy` findings are reported and checked at milestone reviews.
 - Pinned dependencies: liboqs (Open Quantum Safe) 0.16.0 ([S6](SOURCES.md#s6)), OpenSSL 3.5.10 ([S7](SOURCES.md#s7)), wolfSSL 5.9.4 ([S8](SOURCES.md#s8)), X-Wing draft -11 ([S1](SOURCES.md#s1)) (see [ICD.md](ICD.md) (Interface Control Document) section 6). [README.md](../README.md) records the compiler and tool versions.
 - Static analysis tool versions (cppcheck and clang-tidy) are recorded in [README.md](../README.md) at each milestone review, like the other pins.
 
@@ -56,42 +56,42 @@ All statuses are Planned until evidence is recorded at the milestone review.
 | FR-02 | Shared-secret compare detects mismatch | M0 | T | Forced-mismatch test (`test_mlkem_mismatch`, decapsulates with the wrong secret key): the comparison detects that the secrets differ, and the test fails if they match; non-zero exit path checked by code review | Verified |
 | FR-03 | Tampered ciphertext, implicit rejection | M0 | T | Tampered-ciphertext test: different secret, no error | Verified |
 | FR-04 | liboqs and OpenSSL ML-KEM interop | M0 | T | Interop test output, both directions (`test_mlkem_interop`: liboqs to OpenSSL and OpenSSL to liboqs), tag v0.1.1 | Verified |
-| FR-05 | X-Wing per draft -11 | M1 | T | Appendix C vectors and round-trip tests | Planned |
-| FR-06 | 32 B seed keygen with SHAKE256 expansion | M1 | T | Keygen test against Appendix C seed, sk, pk | Planned |
-| FR-07 | Decaps re-derives keys from seed | M1 | T | Decaps test using only the 32 B seed | Planned |
-| FR-08 | Derandomized keygen | M1 | T | Same seed gives same pk; sk equals seed | Planned |
-| FR-09 | Derandomized encaps with 64 B eseed | M1 | T | Appendix C eseed gives expected ct and ss | Planned |
-| FR-10 | Match draft Appendix C vectors | M1 | T | All three -11 vectors pass | Planned |
+| FR-05 | X-Wing per draft -11 | M1 | T | Appendix C vectors (`test_hkem_vectors`) and round-trip tests (`test_hkem_roundtrip`), MR1 (17 Dec 2026, commit 47cd654) | Verified |
+| FR-06 | 32 B seed keygen with SHAKE256 expansion | M1 | T | Keygen tested against all three Appendix C seed, sk and pk vectors (`test_hkem_vectors`), MR1 (commit 47cd654) | Verified |
+| FR-07 | Decaps re-derives keys from seed | M1 | T | Decaps tested using only the 32 B seed (`test_hkem_roundtrip`, `test_hkem_vectors`), MR1 (commit 47cd654) | Verified |
+| FR-08 | Derandomized keygen | M1 | T | Derandomized keygen verified against Appendix C vectors (`test_hkem_vectors`) and aliasing checks (`test_hkem_alias`), MR1 (commit 47cd654) | Verified |
+| FR-09 | Derandomized encaps with 64 B eseed | M1 | T | Derandomized encaps with 64 B eseed matches all three Appendix C ct and ss vectors (`test_hkem_vectors`), MR1 (commit 47cd654) | Verified |
+| FR-10 | Match draft Appendix C vectors | M1 | T | All three draft -11 Appendix C vectors pass (`test_hkem_vectors`, `tests/xwing_vectors.h`), MR1 (commit 47cd654) | Verified |
 | FR-11 | (Optional) Board key exchange over Universal Serial Bus (USB) serial | M6 | D | Host-to-board exchange with matching secrets | Planned |
-| IF-01 | API functions exposed | M1 | I | Header review against [ICD.md](ICD.md) section 2 | Planned |
-| IF-02 | Fixed-size buffers, static asserts | M1 | I | Header and .c review; build fails if a size is wrong | Planned |
-| IF-03 | Distinct negative return codes | M1 | T | Fault-injection tests for each error code | Planned |
-| IF-04 | Implicit rejection; small-order ct_X rejected | M1 | T | Tampered ct_M test; random ct_X tamper test | Planned |
-| IF-05 | Byte layout and order | M1 | T | Vector test and split-offset checks | Planned |
+| IF-01 | API functions exposed | M1 | I | Header review of `include/hkem.h` against [ICD.md](ICD.md) section 2, MR1 (commit 47cd654) | Verified |
+| IF-02 | Fixed-size buffers, static asserts | M1 | I | Header and `src/hkem.c` review: fixed-size buffers and `_Static_assert` checks for public sizes and liboqs sizes/seeds (5b6fd08), MR1 (commit 47cd654) | Verified |
+| IF-03 | Distinct negative return codes | M1 | T | Distinct negative `HKEM_ERR_*` codes in `include/hkem.h`; NULL-argument tests (`test_hkem_null_args`) and X25519 error tests (`test_hkem_x25519_zero`), MR1 (commit 47cd654) | Verified |
+| IF-04 | Implicit rejection; small-order ct_X rejected | M1 | T | Tampered `ct_M` implicit rejection and random `ct_X` tamper test (`test_hkem_tamper`), plus small-order `ct_X` rejection (`test_hkem_x25519_zero`), MR1 (commit 47cd654) | Verified |
+| IF-05 | Byte layout and order | M1 | T | Byte layout and split offsets verified by Appendix C vectors (`test_hkem_vectors`) and `src/xwing_params.h` review, MR1 (commit 47cd654) | Verified |
 | IF-06 | (Optional) Serial protocol | M6 | T | Protocol test against [ICD.md](ICD.md) section 7 | Planned |
-| IF-07 | All-zero ct_X and pk_X give `HKEM_ERR_X25519` | M1 | T | Tests with 32 zero bytes for ct_X and pk_X | Planned |
-| IF-08 | `hkem_keygen_derand` with aliased `sk` and `seed` | M1 | T | Tests with `sk == seed` and with partly overlapping buffers; outputs equal the non-aliased call | Planned |
+| IF-07 | All-zero ct_X and pk_X give `HKEM_ERR_X25519` | M1 | T | Tests with 32 zero bytes for `ct_X` and `pk_X` returning `HKEM_ERR_X25519` (`test_hkem_x25519_zero`), MR1 (commit 47cd654) | Verified |
+| IF-08 | `hkem_keygen_derand` with aliased `sk` and `seed` | M1 | T | Tests with `sk == seed` and overlapping buffers (`sk > seed`, `sk < seed`) matching non-aliased output (`test_hkem_alias`), MR1 (commit 47cd654) | Verified |
 | SEC-01 | M0 wipes and frees | M0 | I | Code review (secret buffers released with `OQS_MEM_secure_free`, which calls `OQS_MEM_cleanse` and then frees); `asan` preset run clean: ASan and UBSan on macOS arm64 (Apple clang), LeakSanitizer on Linux (gcc) at commit c1bde98 (tag v0.1.1); GitHub Actions runs these checks from M1 | Verified |
-| SEC-02 | Wipe all secrets on every path | M1 | I | Code review of every exit path; cleanse calls only | Planned |
-| SEC-03 | Check every return code | M1 | I | Code review; liboqs results tested as `rc != OQS_SUCCESS` | Planned |
-| SEC-04 | Sanitizers clean | M1 | T | Test suite under ASan, LeakSanitizer, UBSan | Planned |
-| SEC-05 | Threat model page | M1 | I | [README.md](../README.md) threat model review against draft sections 1.2, 6 and 6.1 | Planned |
-| SEC-06 | Binding stated as draft claim | M1 | I | [README.md](../README.md) wording review | Planned |
+| SEC-02 | Wipe all secrets on every path | M1 | I | Code review of every exit path in `src/hkem.c`: all local and error-path secret buffers wiped with `OPENSSL_cleanse` (5bff6b0), MR1 (commit 47cd654) | Verified |
+| SEC-03 | Check every return code | M1 | I | Code review of `src/hkem.c`: every OpenSSL and liboqs return code checked, with liboqs results tested as `!= OQS_SUCCESS`, MR1 (commit 47cd654) | Verified |
+| SEC-04 | Sanitizers clean | M1 | T | All 10 tests clean under `asan` workflow (ASan, UBSan with `-fno-sanitize-recover=undefined`, and LeakSanitizer on Ubuntu 24.04 GitHub Actions CI), MR1 (commit 47cd654) | Verified |
+| SEC-05 | Threat model page | M1 | I | [README.md](../README.md) threat model section reviewed against draft sections 1.2, 6 and 6.1, MR1 (commit 47cd654) | Verified |
+| SEC-06 | Binding stated as draft claim | M1 | I | [README.md](../README.md) binding section states binding properties as draft claims, not proven, MR1 (commit 47cd654) | Verified |
 | SEC-07 | Educational code labelled | M2 | I | Educational README review | Planned |
-| SEC-08 | Constant-time status recorded | M1 | I | [README.md](../README.md) table per primitive with sources; glue-code review | Planned |
-| SEC-09 | Approved wipe functions and lengths | M1 (M2, M6) | I | Review and search of in-scope code for Annex K functions, `explicit_bzero`, `memset` wipes and `sizeof` on array parameters; the M6 volatile wipe helper reviewed at MR6 | Planned |
+| SEC-08 | Constant-time status recorded | M1 | I | [README.md](../README.md) constant-time status table per primitive with sources; glue-code review confirms no secret-dependent branches or indexing, MR1 (commit 47cd654) | Verified |
+| SEC-09 | Approved wipe functions and lengths | M1 (M2, M6) | I | Search and review of `src/` and `include/`: no Annex K functions, `explicit_bzero`, `memset` on secrets, or `sizeof` on array parameters; secret wipes use `OPENSSL_cleanse` only (M2 and M6 reviewed at MR2 and MR6), MR1 (commit 47cd654) | Verified |
 | QUAL-01 | Strict C11 build with CMake | M0 | T | Clean build log with all flags | Verified |
 | QUAL-02 | Versions pinned | M0 | I | [README.md](../README.md) version table at each review | Verified |
 | QUAL-03 | M0 size check | M0 | T | M0 output matches FIPS 203 sizes | Verified |
-| PERF-01 | Benchmark median of 1000 or more runs | M1 | A | Benchmark table with method | Planned |
-| PERF-02 | Benchmark context stated | M1 | I | Benchmark table review | Planned |
+| PERF-01 | Benchmark median of 1000 or more runs | M1 | A | Median of 1,000 runs after 100-run warmup (`bench/bench_hkem.c`): keygen 46 us, encaps 65 us, decaps 79 us, recorded in [README.md](../README.md), MR1 (commit 47cd654) | Verified |
+| PERF-02 | Benchmark context stated | M1 | I | [README.md](../README.md) Benchmarks section states CPU, OS, compiler, optimization flag (`-O3`) and library versions, MR1 (commit 47cd654) | Verified |
 | PERF-03 | Educational stack and code size | M2 | A | Stack high-water and `size` table | Planned |
 | QUAL-04 | Demo under 2 minutes | M4 | D | Timed clean-checkout run | Planned |
 | QUAL-05 | (Optional) RP2350-class board | M6 | A | Memory budget versus board static RAM (SRAM) | Planned |
 | PERF-04 | (Optional) Board timing, stack, code size | M6 | A | Board measurement table | Planned |
-| QUAL-06 | MISRA C:2012 (Amendments 1 and 2): findings fixed or deviated | M1 | A, I | `misra` target output and cppcheck checkers report; inspection checklist done; deviation log reviewed. Library at MR1, educational code at MR2, board code at MR6 | Planned |
-| QUAL-07 | `misra` and `tidy` targets clean; tool versions pinned | M1 | T | Clean run log of both targets (exit code 0); [README.md](../README.md) pin table | Planned |
-| QUAL-08 | No MISRA rule texts in the repository | M1 | I | Search of the tracked files (`git ls-files`) for the headline file name; document review for rule texts | Planned |
+| QUAL-06 | MISRA C:2012 (Amendments 1 and 2): findings fixed or deviated | M1 | A, I | `misra` target clean with `--error-exitcode=1 --inline-suppr` (c898bd1); inspection checklist reviewed for `src/hkem.c`; DV-04 and DV-05 approved at MR1 (17 Dec 2026) in [CODING-STANDARD.md](CODING-STANDARD.md) (M2 at MR2, M6 at MR6), MR1 (commit 47cd654) | Verified |
+| QUAL-07 | `misra` and `tidy` targets clean; tool versions pinned | M1 | T | `misra` and `tidy` targets exit 0 on macOS and Ubuntu 24.04 CI; tool versions pinned in [README.md](../README.md) (MR1), MR1 (commit 47cd654) | Verified |
+| QUAL-08 | No MISRA rule texts in the repository | M1 | I | `git ls-files` and document review confirm no MISRA headline file or rule texts in the repository, MR1 (commit 47cd654) | Verified |
 | EDU-01 | FIPS 203 ML-KEM-768 with input checks | M2 | T | ACVP runs plus invalid-key tests (sections 7.2, 7.3) | Planned |
 | EDU-02 | Seeded entry points | M2 | T | Seeded ACVP runs | Planned |
 | EDU-03 | ACVP keyGen vectors | M2 | T | All keyGen vectors pass | Planned |
