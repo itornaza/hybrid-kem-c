@@ -192,6 +192,111 @@ Total hash input: 134 B. ASCII = American Standard Code for Information Intercha
 - SHAKE256 output length is given in bytes here; the draft writes it in bits (96*8).
 - All-zero X25519 output: OpenSSL 3.5's `EVP_PKEY_derive` always rejects an all-zero X25519 output (RFC 7748 section 6.1 allows this). The draft doesn't require it, so this is a documented deviation: a small-order pk_X (encaps) or ct_X (decaps) gives `HKEM_ERR_X25519`. The project adds no check of its own. The deviation leaks nothing secret, because whether a point has small order is public. Random tampering of ct_X lands on a small-order point with negligible probability.
 
+### 4.7 Data-flow diagrams
+
+The three diagrams below summarise the byte layouts, buffer splits, and secret-wiping boundaries implemented in `src/hkem.c` (`hkem_keygen_derand`, `hkem_encaps_derand`, and `hkem_decaps`).
+
+#### Key generation (`hkem_keygen_derand`)
+
+```mermaid
+flowchart LR
+  seed["seed (32 B)"] --> SH["SHAKE256(seed, 96)"]
+  seed -->|"memmove"| sk["sk = seed (32 B)"]
+  SH --> EXP
+
+  subgraph EXP["expanded (96 B), wiped"]
+    d["d<br/>expanded[0:32]"]
+    z["z<br/>expanded[32:64]"]
+    skX["sk_X<br/>expanded[64:96]"]
+  end
+
+  d --> KG["ML-KEM-768<br/>keypair_derand"]
+  z --> KG
+  KG --> pkM["pk_M (1184 B)"]
+  KG -.-> skM["sk_M_tmp (2400 B)<br/>not kept, wiped"]
+
+  skX --> X["X25519(sk_X, 9)"]
+  X --> pkX["pk_X (32 B)"]
+
+  pkM --> PK["pk = pk_M ‖ pk_X (1216 B)<br/>pk[0:1184] ‖ pk[1184:1216]"]
+  pkX --> PK
+```
+
+#### Encapsulation (`hkem_encaps_derand`)
+
+```mermaid
+flowchart LR
+  subgraph PK["pk (1216 B)"]
+    pkM["pk_M<br/>pk[0:1184]"]
+    pkX["pk_X<br/>pk[1184:1216]"]
+  end
+  subgraph ES["eseed (64 B)"]
+    m["m<br/>eseed[0:32]"]
+    ekX["ek_X<br/>eseed[32:64]"]
+  end
+
+  pkM --> MLKEM["ML-KEM-768<br/>encaps_derand"]
+  m --> MLKEM
+  MLKEM --> ssM["ss_M (32 B), wiped"]
+  MLKEM --> ctM["ct_M (1088 B)"]
+
+  ekX --> X1["X25519(ek_X, 9)"]
+  X1 --> ctX["ct_X (32 B)"]
+  ekX --> X2["X25519(ek_X, pk_X)"]
+  pkX --> X2
+  X2 --> ssX["ss_X (32 B), wiped"]
+
+  ssM --> C["SHA3-256<br/>ss_M ‖ ss_X ‖ ct_X ‖ pk_X ‖ XWingLabel"]
+  ssX --> C
+  ctX --> C
+  pkX --> C
+  L["XWingLabel<br/>5c2e2f2f5e5c (6 B)"] --> C
+  C --> ss["ss (32 B)"]
+
+  ctM --> CT["ct = ct_M ‖ ct_X (1120 B)"]
+  ctX --> CT
+```
+
+#### Decapsulation (`hkem_decaps`)
+
+```mermaid
+flowchart LR
+  sk["sk = seed (32 B)"] --> SH["SHAKE256(sk, 96)"]
+  SH --> EXP
+
+  subgraph EXP["expanded (96 B), wiped"]
+    d["d<br/>expanded[0:32]"]
+    z["z<br/>expanded[32:64]"]
+    skX["sk_X<br/>expanded[64:96]"]
+  end
+  subgraph CT["ct (1120 B)"]
+    ctM["ct_M<br/>ct[0:1088]"]
+    ctX["ct_X<br/>ct[1088:1120]"]
+  end
+
+  d --> KG["ML-KEM-768<br/>keypair_derand"]
+  z --> KG
+  KG -.-> pkM["pk_M_tmp (1184 B)<br/>not used, public, no wipe"]
+  KG --> skM["sk_M (2400 B), wiped<br/>dk_PKE ‖ ek ‖ H(ek) ‖ z"]
+
+  skM --> DEC["ML-KEM-768<br/>decaps"]
+  ctM --> DEC
+  DEC --> ssM["ss_M (32 B), wiped<br/>implicit rejection inside"]
+
+  skX --> X1["X25519(sk_X, 9)"]
+  X1 --> pkX["pk_X (32 B)"]
+  skX --> X2["X25519(sk_X, ct_X)"]
+  ctX --> X2
+  X2 --> ssX["ss_X (32 B), wiped"]
+
+  ssM --> C["SHA3-256<br/>ss_M ‖ ss_X ‖ ct_X ‖ pk_X ‖ XWingLabel"]
+  ssX --> C
+  ctX --> C
+  pkX --> C
+  L["XWingLabel<br/>5c2e2f2f5e5c (6 B)"] --> C
+  C --> ss["ss (32 B)"]
+```
+
 ## 5. Decapsulation behaviour
 
 `hkem_decaps` re-derives (sk_M, sk_X, pk_M, pk_X) from the seed, splits the ciphertext as in section 4.3, computes ss_M = ML-KEM-768.Decaps(ct_M, sk_M) and ss_X = X25519(sk_X, ct_X), then returns the combiner output. ML-KEM-768 uses implicit rejection: a bad ct_M gives a pseudorandom ss_M, not an error. If ct_X is a small-order point, OpenSSL's derive fails and decaps returns `HKEM_ERR_X25519` (section 4.6).
