@@ -84,8 +84,8 @@ All statuses are Planned until evidence is recorded at the milestone review.
 | QUAL-01 | Strict C11 build with CMake | M0 | T | Clean build with all flags on the CI matrix (clang 22, GCC 13/14/15), run #13 at `a4b9366` | Verified |
 | QUAL-02 | Versions pinned | M0 | I | [README.md](../README.md) version table at each review | Verified |
 | QUAL-03 | M0 size check | M0 | T | M0 output matches FIPS 203 sizes | Verified |
-| PERF-01 | Benchmark median of 1000 or more runs | M1 | A | Median of 1,000 runs after 100-run warmup (`bench/bench_hkem.c`): keygen 46 us, encaps 65 us, decaps 79 us, recorded in [README.md](../README.md), MR1 (commit 47cd654) | Verified |
-| PERF-02 | Benchmark context stated | M1 | I | [README.md](../README.md) Benchmarks section states CPU, OS, compiler, optimization flag (`-O3`) and library versions, MR1 (commit 47cd654) | Verified |
+| PERF-01 | Benchmark median of 1000 or more runs | M1 | A | Median of 1,000 runs after 100-run warmup (`bench/bench_hkem.c`): local Apple M2 Max, keygen 46 us, encaps 65 us, decaps 79 us, MR1 (commit 47cd654); x86-64 CI benchmark step (CMake `Release`, `-O3`, AMD EPYC 7763, Ubuntu 26.04, [run 50471990114](https://github.com/itornaza/hybrid-kem-c/actions/runs/50471990114) attempts 1 to 3), keygen/encaps/decaps in us: clang 22.1.2 54/91/108, GCC 13.4.0 49/88/105, GCC 14.3.0 49/86/104, GCC 15.2.0 49/87/105; all recorded in [README.md](../README.md) | Verified |
+| PERF-02 | Benchmark context stated | M1 | I | [README.md](../README.md) Benchmarks section states CPU, OS, compiler, optimization flag (`-O3`) and library versions for the local M2 Max row, MR1 (commit 47cd654), and for the four x86-64 CI rows (AMD EPYC 7763, Ubuntu 26.04, clang 22.1.2 and GCC 13.4.0, 14.3.0 and 15.2.0, [run 50471990114](https://github.com/itornaza/hybrid-kem-c/actions/runs/50471990114)) | Verified |
 | PERF-03 | Educational stack and code size | M2 | A | Stack high-water and `size` table | Planned |
 | QUAL-04 | Demo under 2 minutes | M4 | D | Timed clean-checkout run | Planned |
 | QUAL-05 | (Optional) RP2350-class board | M6 | A | Memory budget versus board static RAM (SRAM) | Planned |

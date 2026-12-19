@@ -115,15 +115,17 @@ OpenSSL 3.5 rejects an all-zero X25519 shared secret, which RFC 7748 section 6.1
 
 ## Benchmarks
 
-Median of 1,000 runs after a 100-run warmup (`bench/bench_hkem.c`, C11 `timespec_get`, 1 us granularity on macOS):
+Median of 1,000 runs after a 100-run warmup (`bench/bench_hkem.c`, C11 `timespec_get`), CMake `Release` (`-O3`), OpenSSL 3.5.10, liboqs 0.16.0. Times in us:
 
-| Operation | Median |
-|---|---|
-| `hkem_keygen` | 46 us |
-| `hkem_encaps` | 65 us |
-| `hkem_decaps` | 79 us |
+| Where | CPU | Compiler | `hkem_keygen` | `hkem_encaps` | `hkem_decaps` |
+|---|---|---|---|---|---|
+| Local, macOS 26.7.3 | Apple M2 Max (arm64) | Apple clang 21.0.0 (`clang-2100.5.3.3`) | 46 | 65 | 79 |
+| GitHub cloud, Ubuntu 26.04, 4 vCPU | AMD EPYC 7763 (x86-64) | clang 22.1.2 | 54 | 91 | 108 |
+| GitHub cloud, Ubuntu 26.04, 4 vCPU | AMD EPYC 7763 (x86-64) | GCC 13.4.0 | 49 | 88 | 105 |
+| GitHub cloud, Ubuntu 26.04, 4 vCPU | AMD EPYC 7763 (x86-64) | GCC 14.3.0 | 49 | 86 | 104 |
+| GitHub cloud, Ubuntu 26.04, 4 vCPU | AMD EPYC 7763 (x86-64) | GCC 15.2.0 | 49 | 87 | 105 |
 
-Environment: Apple M2 Max (arm64), macOS 26.7.3, Apple clang 21.0.0 (`clang-2100.5.3.3`), CMake `Release` (`-O3`), OpenSSL 3.5.10, liboqs 0.16.0. `hkem_decaps` is ~14 us slower than `hkem_encaps` because it re-expands the 32-byte seed into `sk_M` on every call.
+The local row was measured outside CI, on a local machine (1 us timer granularity on macOS). The cloud rows come from the CI benchmark step in [run 50471990114](https://github.com/itornaza/hybrid-kem-c/actions/runs/50471990114) (attempts 1 to 3), where OpenSSL and liboqs are built with the same compiler as the library. GitHub runners are shared VMs whose CPU is assigned per job, so the table keeps only the jobs that landed on an AMD EPYC 7763. Across the other runner CPUs seen (AMD EPYC 9V74 and 9V45, Intel Xeon Platinum 8573C and 6975P-C), `hkem_keygen` ranged from 25 to 54 us. Compilers are compared only across rows with the same CPU. On the EPYC 7763, GCC 13, 14 and 15 are equal within noise, and clang 22 is 3 to 10% slower. `hkem_decaps` is slower than `hkem_encaps` because it re-expands the 32-byte seed into `sk_M` on every call.
 
 To reproduce (add `--preset local` or `-DCMAKE_PREFIX_PATH` / `-DOPENSSL_ROOT_DIR` if dependencies are in custom paths):
 
