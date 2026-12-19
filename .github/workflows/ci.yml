@@ -14,11 +14,16 @@ env:
   OPENSSL_SHA256: 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
   LIBOQS_VERSION: 0.16.0
   LIBOQS_COMMIT: 5a1a854b0dc9f2141bdc771c555ee60c37950183
-  CC: clang
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [clang-22, gcc-13, gcc-14, gcc-15]
+    env:
+      CC: ${{ matrix.cc }}
     steps:
       - name: Check out
         uses: actions/checkout@v7
@@ -35,14 +40,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            clang clang-tidy cppcheck
+            clang-tidy cppcheck valgrind
 
       - name: Restore dependencies
         id: cache
         uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/deps
-          key: deps-ubuntu-24.04-openssl-${{ env.OPENSSL_VERSION }}-liboqs-${{ env.LIBOQS_VERSION }}
+          key: deps-ubuntu-26.04-${{ matrix.cc }}-openssl-${{ env.OPENSSL_VERSION }}-liboqs-${{ env.LIBOQS_VERSION }}
 
       - name: Build OpenSSL
         if: steps.cache.outputs.cache-hit != 'true'
