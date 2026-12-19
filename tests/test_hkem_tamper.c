@@ -24,11 +24,11 @@ int main(void)
     uint8_t ss_dec[HKEM_SHAREDSECRETBYTES];
 
     if (hkem_keygen(pk, sk) != HKEM_OK) {
-        (void)fprintf(stderr, "FAIL: hkem_keygen\n");
+        (void)fprintf(stderr, "hkem_keygen fail\n");
         return 1;
     }
     if (hkem_encaps(ct, ss_enc, pk) != HKEM_OK) {
-        (void)fprintf(stderr, "FAIL: hkem_encaps\n");
+        (void)fprintf(stderr, "hkem_encaps fai\n");
         return 1;
     }
 
@@ -36,11 +36,11 @@ int main(void)
     memcpy(ct_bad, ct, sizeof(ct));
     ct_bad[0] ^= 0x01U;
     if (hkem_decaps(ss_dec, ct_bad, sk) != HKEM_OK) {
-        (void)fprintf(stderr, "FAIL: tampered ct_M returned error\n");
+        (void)fprintf(stderr, "tampered ct_M returned error, fail\n");
         return 1;
     }
     if (memcmp(ss_enc, ss_dec, sizeof(ss_enc)) == 0) {
-        (void)fprintf(stderr, "FAIL: tampered ct_M produced matching ss\n");
+        (void)fprintf(stderr, "tampered ct_M produced matching ss, fail\n");
         return 1;
     }
 
@@ -48,11 +48,11 @@ int main(void)
     memcpy(ct_bad, ct, sizeof(ct));
     ct_bad[HKEM_CIPHERTEXTBYTES - 1U] ^= 0x01U;
     if (hkem_decaps(ss_dec, ct_bad, sk) != HKEM_OK) {
-        (void)fprintf(stderr, "FAIL: tampered ct_X returned error\n");
+        (void)fprintf(stderr, "tampered ct_X returned error, fail\n");
         return 1;
     }
     if (memcmp(ss_enc, ss_dec, sizeof(ss_enc)) == 0) {
-        (void)fprintf(stderr, "FAIL: tampered ct_X produced matching ss\n");
+        (void)fprintf(stderr, "tampered ct_X produced matching ss, fail\n");
         return 1;
     }
 

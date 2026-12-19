@@ -82,6 +82,9 @@ jobs:
       - name: Sanitizers (ASan, LSan, UBSan)
         run: cmake --workflow --preset asan
 
+      - name: Constant-time check (ctgrind, -O2)
+        run: cmake --workflow --preset ct
+
       - name: Benchmark (Release -O3)
         shell: bash
         run: |

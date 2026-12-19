@@ -62,6 +62,20 @@ add_executable(test_hkem_alias tests/test_hkem_alias.c)
 target_link_libraries(test_hkem_alias PRIVATE hkem)
 add_test(NAME hkem_alias COMMAND test_hkem_alias)
 
+# hkem_ct
+option(HKEM_CT_TEST "Build and run the ctgrind test under Valgrind" OFF)
+if (HKEM_CT_TEST)
+    find_program(VALGRIND_EXECUTABLE valgrind REQUIRED)
+    find_path(VALGRIND_INCLUDE_DIR valgrind/memcheck.h REQUIRED)
+    add_executable(test_hkem_ct tests/test_hkem_ct.c)
+    target_include_directories(test_hkem_ct SYSTEM PRIVATE
+                               ${VALGRIND_INCLUDE_DIR})
+    target_link_libraries(test_hkem_ct PRIVATE hkem)
+    add_test(NAME test_hkem_ct
+             COMMAND ${VALGRIND_EXECUTABLE} --error-exitcode=1
+                     --track-origins=yes $<TARGET_FILE:test_hkem_ct>)
+endif()
+
 # hkem_bench
 add_executable(bench_hkem bench/bench_hkem.c)
 target_link_libraries(bench_hkem PRIVATE hkem)

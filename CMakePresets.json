@@ -7,18 +7,26 @@
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_C_FLAGS": "-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer",
         "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined"
+      } },
+    { "name": "ct", "binaryDir": "${sourceDir}/build-ct",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "HKEM_CT_TEST": "ON"
       } }
   ],
   "buildPresets": [
     { "name": "default", "configurePreset": "default" },
     { "name": "tidy", "configurePreset": "default", "targets": ["tidy"] },
     { "name": "misra", "configurePreset": "default", "targets": ["misra"] },
-    { "name": "asan", "configurePreset": "asan" }
+    { "name": "asan", "configurePreset": "asan" },
+    { "name": "ct", "configurePreset": "ct" }
   ],
   "testPresets": [
     { "name": "default", "configurePreset": "default",
       "output": { "outputOnFailure": true } },
     { "name": "asan", "configurePreset": "asan",
+      "output": { "outputOnFailure": true } },
+    { "name": "ct", "configurePreset": "ct",
       "output": { "outputOnFailure": true } }
   ],
   "workflowPresets": [
@@ -33,6 +41,11 @@
         { "type": "configure", "name": "asan" },
         { "type": "build", "name": "asan" },
         { "type": "test", "name": "asan" }
+    ] },
+    { "name": "ct", "steps": [
+        { "type": "configure", "name": "ct" },
+        { "type": "build", "name": "ct" },
+        { "type": "test", "name": "ct" }
     ] }
   ]
 }
