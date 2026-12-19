@@ -1,0 +1,7 @@
+# OpenSSL rejects an all-zero X25519 shared secret (low-order point).
+# The branch reveals only "output is zero", which is public by design.
+{
+   openssl-x25519-zero-check
+   Memcheck:Cond
+   fun:ossl_ecx_compute_key
+}

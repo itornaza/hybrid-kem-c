@@ -47,7 +47,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/deps
-          key: deps-ubuntu-26.04-${{ matrix.cc }}-openssl-${{ env.OPENSSL_VERSION }}-liboqs-${{ env.LIBOQS_VERSION }}
+          key: deps-ubuntu-26.04-${{ matrix.cc }}-openssl-${{ env.OPENSSL_VERSION }}-liboqs-${{ env.LIBOQS_VERSION }}-ct
 
       - name: Build OpenSSL
         if: steps.cache.outputs.cache-hit != 'true'
@@ -68,10 +68,13 @@ jobs:
           git clone --depth 1 --branch "$LIBOQS_VERSION" \
             https://github.com/open-quantum-safe/liboqs.git
           test "$(git -C liboqs rev-parse HEAD)" = "$LIBOQS_COMMIT"
+          # CT markers on a Release build: same as liboqs's
+          # TEST_CONSTANT_TIME_OPTIMIZED mode (-O3), keeps benchmarks valid.
           cmake -S liboqs -B liboqs/build \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_INSTALL_PREFIX="$DEPS" \
             -DOPENSSL_ROOT_DIR="$DEPS" \
+            -DOQS_ENABLE_TEST_CONSTANT_TIME=ON \
             -DOQS_BUILD_ONLY_LIB=ON
           cmake --build liboqs/build -j"$(nproc)"
           cmake --install liboqs/build

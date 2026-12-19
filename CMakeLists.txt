@@ -73,7 +73,9 @@ if (HKEM_CT_TEST)
     target_link_libraries(test_hkem_ct PRIVATE hkem)
     add_test(NAME test_hkem_ct
              COMMAND ${VALGRIND_EXECUTABLE} --error-exitcode=1
-                     --track-origins=yes $<TARGET_FILE:test_hkem_ct>)
+                     --track-origins=yes
+                     --suppressions=${CMAKE_SOURCE_DIR}/tests/ct.supp
+                     $<TARGET_FILE:test_hkem_ct>)
 endif()
 
 # hkem_bench
