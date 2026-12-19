@@ -54,6 +54,14 @@ cmake --workflow --preset asan
 
 This configures, builds and tests a separate Debug tree in `build-asan/`, compiled with `-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer`. An out-of-bounds access, use after free or undefined behaviour stops the failing test with a report. If liboqs is installed elsewhere, run `cmake --preset asan -DCMAKE_PREFIX_PATH=/path/to/liboqs` once first. Leak detection (LeakSanitizer) is part of ASan on Linux but is not supported by Apple clang on arm64 macOS, so leak checks run on Linux.
 
+To check that `hkem_decaps` does not branch on the secret key or use it to index memory, run the constant-time test under Valgrind memcheck (ctgrind):
+
+```sh
+cmake --workflow --preset ct
+```
+
+This configures, builds and tests a separate RelWithDebInfo tree (`-O2 -g`) in `build-ct/`. The test marks the secret key as undefined and fails if a branch or memory index depends on it. It runs on Linux only, because Valgrind does not support arm64 macOS. It needs Valgrind, and liboqs built with `-DOQS_ENABLE_TEST_CONSTANT_TIME=ON` so that ML-KEM declassifies values it derives from the secret seed but makes public. One documented suppression in `tests/ct.supp` covers OpenSSL's rejection of an all-zero X25519 shared secret.
+
 ## Approach
 
 The work is specified and verified first, then implemented. The document set:
@@ -105,7 +113,7 @@ The draft claims that X-Wing satisfies MAL-BIND-K-PK and MAL-BIND-K-CT, and list
 | X25519 | OpenSSL 3.5.10 | Not documented by OpenSSL | [S7](docs/SOURCES.md#s7) |
 | SHA3-256 and SHAKE256 | OpenSSL 3.5.10 | Not documented by OpenSSL | [S7](docs/SOURCES.md#s7) |
 
-The library's own code does not branch on secret data or use it to index memory. It wipes secrets with `OQS_MEM_cleanse` or `OPENSSL_cleanse` on every exit path ([SRS.md](docs/SRS.md) SEC-02, SEC-08 and SEC-09).
+The library's own code does not branch on secret data or use it to index memory. It wipes secrets with `OQS_MEM_cleanse` or `OPENSSL_cleanse` on every exit path ([SRS.md](docs/SRS.md) SEC-02, SEC-08 and SEC-09). For `hkem_decaps`, this is checked in CI with Valgrind (ctgrind) at `-O2` on all four compilers ([SRS.md](docs/SRS.md) SEC-10).
 
 **The educational ML-KEM-768 (M2) is not constant-time.** It is written to be read alongside FIPS 203 ([S2](docs/SOURCES.md#s2)) and is not for production use ([SRS.md](docs/SRS.md) SEC-07).
 
