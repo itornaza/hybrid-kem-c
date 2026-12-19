@@ -83,9 +83,15 @@ jobs:
         run: cmake --workflow --preset asan
 
       - name: Benchmark (Release -O3)
+        shell: bash
         run: |
-          lscpu | grep -E 'Model name|^CPU\(s\)'
-          "$CC" --version | head -1
           cmake -B build-release -DCMAKE_BUILD_TYPE=Release
           cmake --build build-release --target bench_hkem
-          ./build-release/bench_hkem
+          {
+            echo "### ${{ matrix.cc }}"
+            echo '```'
+            lscpu | grep -E 'Model name|^CPU\(s\)'
+            "$CC" --version | head -1
+            ./build-release/bench_hkem
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
