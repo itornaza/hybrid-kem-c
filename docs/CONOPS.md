@@ -59,6 +59,6 @@ RNG = random number generator. SHA3-256 and SHAKE256 are from the Secure Hash Al
 
 - Production use of the educational ML-KEM-768, which is not constant-time and not hardened.
 - Authentication and signatures (this is a KEM only), and transport protocols.
-- Side-channel resistance of the underlying libraries, and a constant-time test harness.
+- Side-channel resistance of the underlying libraries, and a full statistical timing harness (dudect), disassembly checks, and the Valgrind ctgrind check on macOS.
 - Other ML-KEM parameter sets, ML-DSA (Module-Lattice-Based Digital Signature Algorithm) and performance optimisation.
 - Packaging or distributing the library for production deployments.

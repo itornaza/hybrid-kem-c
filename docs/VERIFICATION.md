@@ -16,7 +16,7 @@ This plan states how each requirement in [SRS.md](SRS.md) (System Requirements S
 ## 2. Test environment
 
 - Build: CMake, `-std=c11 -Wall -Wextra -Wpedantic -Werror`; the `asan` CMake preset (Debug build type) adds AddressSanitizer (ASan) and UndefinedBehaviorSanitizer (UBSan).
-- Continuous integration: GitHub Actions ([ci.yml](../.github/workflows/ci.yml)) runs the `all` and `asan` CMake workflows with clang on Ubuntu 24.04 on every push and pull request to `master`. It builds the pinned OpenSSL and liboqs from source, checking the OpenSSL tarball's SHA-256 and the liboqs tag commit. LeakSanitizer runs here, because Apple clang on arm64 macOS does not support it. `misra` fails the run on un-suppressed findings (`--error-exitcode=1`); `tidy` findings are reported and checked at milestone reviews.
+- Continuous integration: GitHub Actions ([ci.yml](../.github/workflows/ci.yml)) runs the `all` and `asan` CMake workflows on Ubuntu 26.04 with a compiler matrix (clang 22, and GCC 13, 14 and 15) on every push and pull request to `master`. It builds the pinned OpenSSL and liboqs from source, checking the OpenSSL tarball's SHA-256 and the liboqs tag commit. LeakSanitizer runs here, because Apple clang on arm64 macOS does not support it. `misra` fails the run on un-suppressed findings (`--error-exitcode=1`); `tidy` findings are reported and checked at milestone reviews.
 - Pinned dependencies: liboqs (Open Quantum Safe) 0.16.0 ([S6](SOURCES.md#s6)), OpenSSL 3.5.10 ([S7](SOURCES.md#s7)), wolfSSL 5.9.4 ([S8](SOURCES.md#s8)), X-Wing draft -11 ([S1](SOURCES.md#s1)) (see [ICD.md](ICD.md) (Interface Control Document) section 6). [README.md](../README.md) records the compiler and tool versions.
 - Static analysis tool versions (cppcheck and clang-tidy) are recorded in [README.md](../README.md) at each milestone review, like the other pins.
 
@@ -80,7 +80,8 @@ All statuses are Planned until evidence is recorded at the milestone review.
 | SEC-07 | Educational code labelled | M2 | I | Educational README review | Planned |
 | SEC-08 | Constant-time status recorded | M1 | I | [README.md](../README.md) constant-time status table per primitive with sources; glue-code review confirms no secret-dependent branches or indexing, MR1 (commit 47cd654) | Verified |
 | SEC-09 | Approved wipe functions and lengths | M1 (M2, M6) | I | Search and review of `src/` and `include/`: no Annex K functions, `explicit_bzero`, `memset` on secrets, or `sizeof` on array parameters; secret wipes use `OPENSSL_cleanse` only (M2 and M6 reviewed at MR2 and MR6), MR1 (commit 47cd654) | Verified |
-| QUAL-01 | Strict C11 build with CMake | M0 | T | Clean build log with all flags | Verified |
+| SEC-10 | ctgrind check on `hkem_decaps` per CI compiler | M2 | T | Valgrind ctgrind run on `hkem_decaps` with `sk` marked secret, for each compiler in the CI matrix | Planned |
+| QUAL-01 | Strict C11 build with CMake | M0 | T | Clean build with all flags on the CI matrix (clang 22, GCC 13/14/15), run #13 at `a4b9366` | Verified |
 | QUAL-02 | Versions pinned | M0 | I | [README.md](../README.md) version table at each review | Verified |
 | QUAL-03 | M0 size check | M0 | T | M0 output matches FIPS 203 sizes | Verified |
 | PERF-01 | Benchmark median of 1000 or more runs | M1 | A | Median of 1,000 runs after 100-run warmup (`bench/bench_hkem.c`): keygen 46 us, encaps 65 us, decaps 79 us, recorded in [README.md](../README.md), MR1 (commit 47cd654) | Verified |
@@ -101,7 +102,7 @@ All statuses are Planned until evidence is recorded at the milestone review.
 | EDU-07 | Interop with wolfSSL | M2 | T | Interop test, both directions | Planned |
 | EDU-08 | No dynamic allocation in lattice code | M2 | I | Code review; no allocator symbols in lattice objects | Planned |
 
-Coverage: 48 of 48 [SRS.md](SRS.md) requirements traced.
+Coverage: 49 of 49 [SRS.md](SRS.md) requirements traced.
 
 ## 5. Milestone reviews, MR0 to MR6 (MR6 only if M6 goes ahead)
 
@@ -113,7 +114,7 @@ Each review checks the milestone's requirements against evidence, updates the St
 |---|---|---|---|
 | MR0 | M0 program builds; [SRS.md](SRS.md) and [ICD.md](ICD.md) drafts in the repo | FR-01 to FR-04, SEC-01, QUAL-01 to QUAL-03 verified; `asan` preset run clean (evidence for SEC-01; SEC-04 is formally verified at MR1) | SRR and SDR (System Requirements and System Design Reviews) |
 | MR1 | X-Wing library and tests complete | All M1 requirements verified, including IF-08, SEC-09 and QUAL-06 to QUAL-08 for the library; Appendix C vectors pass; draft revision re-checked on the datatracker ([S1](SOURCES.md#s1)) | TRR and SVR (Test Readiness and System Verification Reviews), X-Wing library |
-| MR2 | Educational ML-KEM-768 complete | All EDU requirements, SEC-07, PERF-03, and QUAL-06, QUAL-07 and SEC-09 (educational code) verified; three-way interop passes | TRR and SVR, educational ML-KEM-768 |
+| MR2 | Educational ML-KEM-768 complete | All EDU requirements, SEC-07, SEC-10, PERF-03, and QUAL-06, QUAL-07 and SEC-09 (educational code) verified; three-way interop passes | TRR and SVR, educational ML-KEM-768 |
 | MR3 | Tutorial lab written | Every lab command re-run from a clean checkout matches the shown output | FCA (Functional Configuration Audit) |
 | MR4 | Demonstration program ready | QUAL-04 demonstrated from a clean checkout | PCA (Physical Configuration Audit) |
 | MR5 | Upstream pull request opened | Review comments answered; outcome recorded | RTSR (Ready-to-Ship Review) |

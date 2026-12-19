@@ -175,3 +175,31 @@ https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf
 ### [S20] Wasson, System Analysis, Design, and Development
 
 Charles S. Wasson, *System Analysis, Design, and Development: Concepts, Principles, and Practices*, Wiley-Interscience, 2006. Chapter 54, "Technical Reviews", including Figure 54.1 (technical review sequencing). Printed book; no link.
+
+## Security advisories and timing analysis
+
+<a id="s21"></a>
+
+### [S21] CVE-2026-63410 and GHSA-vp2j-gqfm-r3cf
+
+GitHub, CVE-2026-63410 (Common Vulnerabilities and Exposures), *secp256k1-native: Compiler-reconstructed secret-dependent branch in native scalar multiplication*, published 30 Oct 2026, record last updated 2 Nov 2026. GitHub Security Advisory (GHSA) GHSA-vp2j-gqfm-r3cf, *secp256k1-native has a compiler-induced timing side channel in scalar multiplication*, moderate severity, Common Vulnerability Scoring System (CVSS) 5.9; published in sgbett/secp256k1-native 30 Jun 2026, last updated 23 Nov 2026. GCC 14.3.0, 15.1.0 and 15.2.0 at `-O2` reconstructed a branchless select into secret-dependent `je`/`jne` jumps; GCC 13.3.0 emitted `cmov`; GCC 16 and clang were untested.
+
+https://www.cve.org/CVERecord?id=CVE-2026-63410
+
+https://github.com/advisories/GHSA-vp2j-gqfm-r3cf
+
+<a id="s22"></a>
+
+### [S22] ctgrind
+
+agl/ctgrind, *Checking that functions are constant time with Valgrind*. Secret data is treated as uninitialised, so Valgrind's memcheck reports branches and memory accesses that depend on it.
+
+https://github.com/agl/ctgrind
+
+<a id="s23"></a>
+
+### [S23] Valgrind Memcheck manual, client requests
+
+Valgrind, *Memcheck: a memory error detector*, section 4.7, "Client Requests". `VALGRIND_MAKE_MEM_UNDEFINED` marks an address range as accessible but containing undefined data.
+
+https://valgrind.org/docs/manual/mc-manual.html

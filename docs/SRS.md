@@ -18,7 +18,7 @@ In scope:
 - **M3 to M5**: a tutorial lab, a short demonstration and one small upstream contribution. Only their product-facing requirements appear here.
 - **M6 (optional, after M2)**: running the M2 ML-KEM-768 plus X25519 on a microcontroller board, talking to a host computer over USB (Universal Serial Bus) serial. M6 has its own milestone review, MR6, held only if M6 goes ahead.
 
-Out of scope: authentication (this is a KEM only, with no signatures), side-channel resistance of the underlying libraries, constant-time behaviour of the educational ML-KEM-768, a constant-time test harness (timing tests or Valgrind-based checks), other ML-KEM parameter sets, ML-DSA (Module-Lattice-Based Digital Signature Algorithm), performance optimisation, and coding-standard conformance of third-party libraries.
+Out of scope: authentication (this is a KEM only, with no signatures), side-channel resistance of the underlying libraries, constant-time behaviour of the educational ML-KEM-768, a full constant-time test harness (statistical timing tests such as dudect, or disassembly checks; the Valgrind ctgrind check in SEC-10 is the only constant-time check in scope), other ML-KEM parameter sets, ML-DSA (Module-Lattice-Based Digital Signature Algorithm), performance optimisation, and coding-standard conformance of third-party libraries.
 
 ### 2.1 Stakeholders
 
@@ -79,6 +79,7 @@ Out of scope: authentication (this is a KEM only, with no signatures), side-chan
 | SEC-07 | The educational ML-KEM-768 shall be labelled "educational, not constant-time, not for production" in its README, with a list of where it differs from a hardened implementation. | M2 | I |
 | SEC-08 | M1 shall do every operation on secret data with library primitives only, and the README shall record each primitive's documented constant-time status, with its source (liboqs 0.16.0 ([S6](SOURCES.md#s6)) ML-KEM-768: `no-secret-dependent-branching-claimed: true`; OpenSSL ([S7](SOURCES.md#s7)) X25519 and SHA-3: not documented by OpenSSL). The project's own code shall not branch on, or index memory by, secret data. The educational M2 code is explicitly not constant-time (SEC-07). | M1 | I |
 | SEC-09 | No in-scope code ([CODING-STANDARD.md](CODING-STANDARD.md) section 2) shall use C11 Annex K (bounds-checking interface) functions, `explicit_bzero` or a plain `memset` to wipe secrets. Host builds shall use `OQS_MEM_cleanse` or `OPENSSL_cleanse`, and the M6 board code shall use one reviewed volatile wipe function. Wipe lengths shall use named size constants, never `sizeof` of an array parameter. | M1 (M2, M6) | I |
+| SEC-10 | Continuous integration (CI) shall run a Valgrind ctgrind check ([S22](SOURCES.md#s22)) on `hkem_decaps` with `sk` marked secret by `VALGRIND_MAKE_MEM_UNDEFINED` ([S23](SOURCES.md#s23)), for every compiler in the CI matrix. | M2 | T |
 
 ### 3.4 Quality, build and portability (PERF/QUAL)
 
@@ -116,10 +117,10 @@ Out of scope: authentication (this is a KEM only, with no signatures), side-chan
 |---|---|
 | FR | 11 |
 | IF | 8 |
-| SEC | 9 |
+| SEC | 10 |
 | PERF/QUAL | 12 |
 | EDU | 8 |
-| **Total** | **48** |
+| **Total** | **49** |
 
 ## 4. Decisions and open items
 
