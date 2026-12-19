@@ -45,26 +45,26 @@ int main(void)
         if (hex_2_bytes(vectors[i].seed, seed_vec, HKEM_KEYGEN_SEEDBYTES)
             != 0) {
             ++fails;
-            (void)fprintf(stderr, "test_vectors[%zu] seed fail\n", i);
+            (void)fprintf(stderr, "test_vectors[%zu] seed failed\n", i);
             continue;
         }
 
         /* Check vector sk and seed are equal */
         if (hex_2_bytes(vectors[i].sk, sk_vec, HKEM_SECRETKEYBYTES) != 0) {
             ++fails;
-            (void)fprintf(stderr, "test_vectors[%zu] sk decode fail\n", i);
+            (void)fprintf(stderr, "test_vectors[%zu] sk decode failed\n", i);
             continue;
         } else if ((memcmp(seed_vec, sk_vec, HKEM_SECRETKEYBYTES)
                    != 0)) {
             ++fails;
-            (void)fprintf(stderr, "test_vectors[%zu] sk and seed mismatch\n",
-                          i);
+            (void)fprintf(stderr, "test_vectors[%zu] sk and seed mismatch, "
+                          "failed\n", i);
         }
 
         /* Decode pk from vector */
         if (hex_2_bytes(vectors[i].pk, pk_vec, HKEM_PUBLICKEYBYTES) != 0) {
             ++fails;
-            (void)fprintf(stderr, "test_vectors[%zu] pk decode fail\n", i);
+            (void)fprintf(stderr, "test_vectors[%zu] pk decode failed\n", i);
             continue;
         }
 
@@ -78,34 +78,34 @@ int main(void)
         /* Check pk from vectors and library are equal */
         if (memcmp(pk_vec, pk_hkem, HKEM_PUBLICKEYBYTES) != 0) {
             ++fails;
-            (void)fprintf(stderr, "test_vectors[%zu] pk mismatch\n", i);
+            (void)fprintf(stderr, "test_vectors[%zu] pk mismatch, failed\n", i);
         }
 
         /* Check sk from vectors and library are equal */
         if (memcmp(sk_vec, sk_hkem, HKEM_SECRETKEYBYTES) != 0) {
             ++fails;
-            (void)fprintf(stderr, "test_vectors[%zu] sk mismatch\n", i);
+            (void)fprintf(stderr, "test_vectors[%zu] sk mismatch, failed\n", i);
         }
 
         /* Decode eseed from vector */
         if (hex_2_bytes(vectors[i].eseed, eseed_vec, HKEM_ENCAPS_SEEDBYTES)
                         != 0) {
             ++fails;
-            (void)fprintf(stderr, "test_vectors[%zu] eseed decode fail\n", i);
+            (void)fprintf(stderr, "test_vectors[%zu] eseed decode failed\n", i);
             continue;
         }
 
         /* Decode ct from vector */
         if (hex_2_bytes(vectors[i].ct, ct_vec, HKEM_CIPHERTEXTBYTES) != 0) {
             ++fails;
-            (void)fprintf(stderr, "test_vectors[%zu] ct decode fail\n", i);
+            (void)fprintf(stderr, "test_vectors[%zu] ct decode failed\n", i);
             continue;
         }
 
         /* Decode ss from vector */
         if (hex_2_bytes(vectors[i].ss, ss_vec, HKEM_SHAREDSECRETBYTES) != 0) {
             ++fails;
-            (void)fprintf(stderr, "test_vectors[%zu] ss decode fail\n", i);
+            (void)fprintf(stderr, "test_vectors[%zu] ss decode failed\n", i);
             continue;
         }
 
@@ -120,13 +120,14 @@ int main(void)
         /* Check ct from vectors and library are equal */
         if (memcmp(ct_vec, ct_hkem, HKEM_CIPHERTEXTBYTES) != 0) {
             ++fails;
-            (void)fprintf(stderr, "test_vectors[%zu] ct mismatch\n", i);
+            (void)fprintf(stderr, "test_vectors[%zu] ct mismatch, failed\n", i);
         }
 
         /* Check ss from vectors and library encaps are equal */
         if (memcmp(ss_vec, ss_hkem, HKEM_SHAREDSECRETBYTES) != 0) {
             ++fails;
-            (void)fprintf(stderr, "test_vectors[%zu] encaps ss mismatch\n", i);
+            (void)fprintf(stderr, "test_vectors[%zu] encaps ss mismatch, "
+                          "failed\n", i);
         }
 
         /* Get ss from library decaps */
@@ -139,14 +140,15 @@ int main(void)
         /* Compare ss from vectors and library decaps are equal  */
         if (memcmp(ss_vec, ss_dec_hkem, HKEM_SHAREDSECRETBYTES) != 0) {
             ++fails;
-            (void)fprintf(stderr, "test_vectors[%zu] decaps ss mismatch\n", i);
+            (void)fprintf(stderr, "test_vectors[%zu] decaps ss mismatch, "
+                          "failed\n", i);
         }
 
         /* Compare ss from library encaps and decaps are equal */
         if (memcmp(ss_dec_hkem, ss_hkem, HKEM_SHAREDSECRETBYTES) != 0) {
             ++fails;
             (void)fprintf(stderr, "test_vectors[%zu] ss from library encaps "
-                          "and decaps mismatch\n", i);
+                          "and decaps mismatch, failed\n", i);
         }
     } /* end for */
 

@@ -36,13 +36,13 @@ int main(void)
     /* Initialise with generating keys and encapsulating */
     if (rc == 0) {
         if (hkem_keygen_derand(pk, sk, seed) != HKEM_OK) {
-            (void)fprintf(stderr, "hkem_keygen_derand, fail\n");
+            (void)fprintf(stderr, "hkem_keygen_derand, failed\n");
             rc = 1;
         }
     }
     if (rc == 0) {
         if (hkem_encaps(ct, ss_enc, pk) != HKEM_OK) {
-            (void)fprintf(stderr, "hkem_encaps, fail\n");
+            (void)fprintf(stderr, "hkem_encaps, failed\n");
             rc = 1;
         }
     }
@@ -64,12 +64,12 @@ int main(void)
         VALGRIND_MAKE_MEM_DEFINED(ss_dec, sizeof(ss_dec));
 
         if (ret != HKEM_OK) {
-            (void)fprintf(stderr, "hkem_decaps, fail\n");
+            (void)fprintf(stderr, "hkem_decaps, failed\n");
             rc = 1;
         }
         if ((rc == 0)
             && (memcmp(ss_enc, ss_dec, sizeof(ss_dec)) != 0)) {
-            (void)fprintf(stderr, "ss encaps and decaps mismatch, fail\n");
+            (void)fprintf(stderr, "ss encaps and decaps mismatch, failed\n");
             rc = 1;
         }
     }
@@ -86,13 +86,13 @@ int main(void)
         VALGRIND_MAKE_MEM_DEFINED(ss_tmp, sizeof(ss_tmp));
 
         if (ret != HKEM_OK) {
-            (void)fprintf(stderr, "hkem_decaps tampered, fail\n");
+            (void)fprintf(stderr, "hkem_decaps tampered, failed\n");
             rc = 1;
         }
         if ((rc == 0)
             && (memcmp(ss_enc, ss_tmp, sizeof(ss_tmp)) == 0)) {
             (void)fprintf(stderr, "ss encaps and tampered decaps are equal,"
-                          " fail\n");
+                          " failed\n");
             rc = 1;
         }
     }

@@ -32,7 +32,7 @@ int main(void)
 
     /* Reference non-aliased call */
     if (hkem_keygen_derand(pk_ref, sk_ref, seed) != HKEM_OK) {
-        (void)fprintf(stderr, "reference hkem_keygen_derand, faid\n");
+        (void)fprintf(stderr, "reference hkem_keygen_derand, failed\n");
         return 1;
     }
 
@@ -44,31 +44,31 @@ int main(void)
     }
     if ((memcmp(pk_out, pk_ref, sizeof(pk_ref)) != 0) ||
         (memcmp(buf, sk_ref, sizeof(sk_ref)) != 0)) {
-        (void)fprintf(stderr, "sk == seed output mismatch, fail\n");
+        (void)fprintf(stderr, "sk == seed output mismatch, failed\n");
         return 1;
     }
 
     /* Case 2: partial overlap with sk > seed */
     memcpy(buf, seed, sizeof(seed));
     if (hkem_keygen_derand(pk_out, buf + OVERLAP_OFFSET, buf) != HKEM_OK) {
-        (void)fprintf(stderr, "sk > seed overlap returned error, fail\n");
+        (void)fprintf(stderr, "sk > seed overlap returned error, failed\n");
         return 1;
     }
     if ((memcmp(pk_out, pk_ref, sizeof(pk_ref)) != 0) ||
         (memcmp(buf + OVERLAP_OFFSET, sk_ref, sizeof(sk_ref)) != 0)) {
-        (void)fprintf(stderr, "sk > seed overlap output mismatch, fail\n");
+        (void)fprintf(stderr, "sk > seed overlap output mismatch, failed\n");
         return 1;
     }
 
     /* Case 3: partial overlap with sk < seed */
     memcpy(buf + OVERLAP_OFFSET, seed, sizeof(seed));
     if (hkem_keygen_derand(pk_out, buf, buf + OVERLAP_OFFSET) != HKEM_OK) {
-        (void)fprintf(stderr, "sk < seed overlap returned error, fail\n");
+        (void)fprintf(stderr, "sk < seed overlap returned error, failed\n");
         return 1;
     }
     if ((memcmp(pk_out, pk_ref, sizeof(pk_ref)) != 0) ||
         (memcmp(buf, sk_ref, sizeof(sk_ref)) != 0)) {
-        (void)fprintf(stderr, "sk < seed overlap output mismatch, fail\n");
+        (void)fprintf(stderr, "sk < seed overlap output mismatch, failed\n");
         return 1;
     }
 

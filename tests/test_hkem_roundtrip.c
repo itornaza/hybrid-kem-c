@@ -57,26 +57,26 @@ int main(void)
 
     /* Check running encapsulation again produces a different ciphertext */
     if (memcmp(ct, ct_again, HKEM_CIPHERTEXTBYTES) == 0) {
-        (void)fprintf(stderr, "encaps randomisation failed, cts are equal\n");
+        (void)fprintf(stderr, "encaps randomisation cts are equal, failed,\n");
         goto cleanup;
     }
 
     /* Check running encapsulation again produces different shared secret */
     if (memcmp(ss_encaps, ss_encaps_again, HKEM_SHAREDSECRETBYTES) == 0) {
-        (void)fprintf(stderr, "encaps randomisation failed, shared secrets "
-                      "are equal\n");
+        (void)fprintf(stderr, "encaps randomisation shared secrets "
+                      "are equal, failed,\n");
         goto cleanup;
     }
 
     /* Check encapsulation and decapsulation generate the same shared secret */
     if (memcmp(ss_encaps, ss_decaps, HKEM_SHAREDSECRETBYTES) != 0) {
         (void)fprintf(stderr, "first encaps and decaps shared secrets are "
-                      "different, fail\n");
+                      "different, failed\n");
         goto cleanup;
     }
     if (memcmp(ss_encaps_again, ss_decaps_again, HKEM_SHAREDSECRETBYTES) != 0) {
         (void)fprintf(stderr, "second encaps and decaps shared secrets are "
-                      "different, fail\n");
+                      "different, failed\n");
         goto cleanup;
     }
 
