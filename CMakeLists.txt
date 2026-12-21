@@ -18,11 +18,11 @@ target_link_libraries(test_util PUBLIC OQS::oqs)
 
 # mlkem tests
 foreach(name IN ITEMS roundtrip mismatch tamper interop)
-  add_executable(test_mlkem_${name} tests/test_mlkem_${name}.c)
-  target_link_libraries(test_mlkem_${name} PRIVATE test_util)
-  add_test(NAME mlkem_${name} COMMAND test_mlkem_${name})
+  add_executable(test_oqs_mlkem_${name} tests/test_oqs_mlkem_${name}.c)
+  target_link_libraries(test_oqs_mlkem_${name} PRIVATE test_util)
+  add_test(NAME oqs_mlkem_${name} COMMAND test_oqs_mlkem_${name})
 endforeach()
-target_link_libraries(test_mlkem_interop PRIVATE OpenSSL::Crypto)
+target_link_libraries(test_oqs_mlkem_interop PRIVATE OpenSSL::Crypto)
 
 # hkem library
 add_library(hkem STATIC src/hkem.c)
@@ -96,11 +96,11 @@ set(MISRA_SOURCES
 
 # clang-tidy cert-*: tests
 set(TIDY_SOURCES
-    ${CMAKE_SOURCE_DIR}/tests/test_mlkem_roundtrip.c
-    ${CMAKE_SOURCE_DIR}/tests/test_mlkem_mismatch.c
-    ${CMAKE_SOURCE_DIR}/tests/test_mlkem_tamper.c
+    ${CMAKE_SOURCE_DIR}/tests/test_oqs_mlkem_roundtrip.c
+    ${CMAKE_SOURCE_DIR}/tests/test_oqs_mlkem_mismatch.c
+    ${CMAKE_SOURCE_DIR}/tests/test_oqs_mlkem_tamper.c
     ${CMAKE_SOURCE_DIR}/tests/test_util.c
-    ${CMAKE_SOURCE_DIR}/tests/test_mlkem_interop.c
+    ${CMAKE_SOURCE_DIR}/tests/test_oqs_mlkem_interop.c
     ${CMAKE_SOURCE_DIR}/tests/test_hkem_roundtrip.c
     ${CMAKE_SOURCE_DIR}/tests/test_hkem_x25519_zero.c
     ${CMAKE_SOURCE_DIR}/tests/test_hkem_null_args.c

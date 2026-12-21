@@ -53,9 +53,9 @@ All statuses are Planned until evidence is recorded at the milestone review.
 | ID | Short title | Milestone | Method | Planned test or evidence | Status |
 |---|---|---|---|---|---|
 | FR-01 | liboqs ML-KEM-768 round trip | M0 | T | Round-trip test output | Verified |
-| FR-02 | Shared-secret compare detects mismatch | M0 | T | Forced-mismatch test (`test_mlkem_mismatch`, decapsulates with the wrong secret key): the comparison detects that the secrets differ, and the test fails if they match; non-zero exit path checked by code review | Verified |
+| FR-02 | Shared-secret compare detects mismatch | M0 | T | Forced-mismatch test (`test_oqs_mlkem_mismatch`, decapsulates with the wrong secret key): the comparison detects that the secrets differ, and the test fails if they match; non-zero exit path checked by code review | Verified |
 | FR-03 | Tampered ciphertext, implicit rejection | M0 | T | Tampered-ciphertext test: different secret, no error | Verified |
-| FR-04 | liboqs and OpenSSL ML-KEM interop | M0 | T | Interop test output, both directions (`test_mlkem_interop`: liboqs to OpenSSL and OpenSSL to liboqs), tag v0.1.1 | Verified |
+| FR-04 | liboqs and OpenSSL ML-KEM interop | M0 | T | Interop test output, both directions (`test_oqs_mlkem_interop`: liboqs to OpenSSL and OpenSSL to liboqs), tag v0.1.1 | Verified |
 | FR-05 | X-Wing per draft -11 | M1 | T | Appendix C vectors (`test_hkem_vectors`) and round-trip tests (`test_hkem_roundtrip`), MR1 (17 Dec 2026, commit 47cd654) | Verified |
 | FR-06 | 32 B seed keygen with SHAKE256 expansion | M1 | T | Keygen tested against all three Appendix C seed, sk and pk vectors (`test_hkem_vectors`), MR1 (commit 47cd654) | Verified |
 | FR-07 | Decaps re-derives keys from seed | M1 | T | Decaps tested using only the 32 B seed (`test_hkem_roundtrip`, `test_hkem_vectors`), MR1 (commit 47cd654) | Verified |
