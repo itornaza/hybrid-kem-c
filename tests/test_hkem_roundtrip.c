@@ -84,11 +84,11 @@ int main(void)
 
 cleanup:
     /* Wipe secrets */
-    OPENSSL_cleanse(sk, sizeof(sk));
-    OPENSSL_cleanse(ss_encaps, sizeof(ss_encaps));
-    OPENSSL_cleanse(ss_encaps_again, sizeof(ss_encaps_again));
-    OPENSSL_cleanse(ss_decaps, sizeof(ss_decaps));
-    OPENSSL_cleanse(ss_decaps_again, sizeof(ss_decaps_again));
+    OPENSSL_cleanse(sk, HKEM_SECRETKEYBYTES);
+    OPENSSL_cleanse(ss_encaps, HKEM_SHAREDSECRETBYTES);
+    OPENSSL_cleanse(ss_encaps_again, HKEM_SHAREDSECRETBYTES);
+    OPENSSL_cleanse(ss_decaps, HKEM_SHAREDSECRETBYTES);
+    OPENSSL_cleanse(ss_decaps_again, HKEM_SHAREDSECRETBYTES);
 
     return rc;
 }

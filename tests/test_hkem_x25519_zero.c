@@ -79,8 +79,8 @@ static int test_zero_pk_x(void)
 
 cleanup:
     /* Wipe secrets */
-    OPENSSL_cleanse(sk, sizeof(sk));
-    OPENSSL_cleanse(ss, sizeof(ss));
+    OPENSSL_cleanse(sk, HKEM_SECRETKEYBYTES);
+    OPENSSL_cleanse(ss, HKEM_SHAREDSECRETBYTES);
 
     return rc;
 }
@@ -131,8 +131,8 @@ static int test_zero_ct_x(void)
 
 cleanup:
     /* Wipe secrets */
-    OPENSSL_cleanse(sk, sizeof(sk));
-    OPENSSL_cleanse(ss, sizeof(ss));
+    OPENSSL_cleanse(sk, HKEM_SECRETKEYBYTES);
+    OPENSSL_cleanse(ss, HKEM_SHAREDSECRETBYTES);
 
     return rc;
 }

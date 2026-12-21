@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <valgrind/memcheck.h>
+#include <openssl/crypto.h>
 #include "hkem.h"
 
 int main(void)
@@ -96,6 +97,13 @@ int main(void)
             rc = 1;
         }
     }
+
+    /* Wipe secrets */
+    OPENSSL_cleanse(seed, HKEM_KEYGEN_SEEDBYTES);
+    OPENSSL_cleanse(sk, HKEM_SECRETKEYBYTES);
+    OPENSSL_cleanse(ss_enc, HKEM_SHAREDSECRETBYTES);
+    OPENSSL_cleanse(ss_dec, HKEM_SHAREDSECRETBYTES);
+    OPENSSL_cleanse(ss_tmp, HKEM_SHAREDSECRETBYTES);
 
     return rc;
 }
