@@ -56,7 +56,7 @@ int hkem_encaps_derand(uint8_t ct[HKEM_CIPHERTEXTBYTES],
 
 /*
  * Implicit rejection: a tampered ct_M returns HKEM_OK with a wrong ss.
- * HKEM_ERR_X25519:    ct_X is a small-order point.
+ * HKEM_ERR_X25519: ct_X is a small-order point.
  */
 int hkem_decaps(uint8_t ss[HKEM_SHAREDSECRETBYTES],
                 const uint8_t ct[HKEM_CIPHERTEXTBYTES],
