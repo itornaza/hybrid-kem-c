@@ -12,11 +12,24 @@ find_package(OpenSSL 3.5 REQUIRED)
 
 enable_testing()
 
+# LIBRARIES
+
+# hkem library
+add_library(hkem STATIC src/hkem.c)
+target_include_directories(hkem PUBLIC include)
+target_link_libraries(hkem PUBLIC OQS::oqs OpenSSL::Crypto)
+
+# mlkem library (educational ML-KEM-768)
+add_library(mlkem STATIC src/mlkem/fq.c)
+target_include_directories(mlkem PUBLIC include PRIVATE src/mlkem)
+
 # Shared test helpers, compiled once
 add_library(test_util STATIC tests/test_util.c)
 target_link_libraries(test_util PUBLIC OQS::oqs)
 
-# mlkem tests
+# TESTS & BENCHMARKS
+
+# oqs mlkem tests
 foreach(name IN ITEMS roundtrip mismatch tamper interop)
   add_executable(test_oqs_mlkem_${name} tests/test_oqs_mlkem_${name}.c)
   target_link_libraries(test_oqs_mlkem_${name} PRIVATE test_util)
@@ -24,12 +37,7 @@ foreach(name IN ITEMS roundtrip mismatch tamper interop)
 endforeach()
 target_link_libraries(test_oqs_mlkem_interop PRIVATE OpenSSL::Crypto)
 
-# hkem library
-add_library(hkem STATIC src/hkem.c)
-target_include_directories(hkem PUBLIC include)
-target_link_libraries(hkem PUBLIC OQS::oqs OpenSSL::Crypto)
-
-# hkem tests
+# hkem tests and bench
 
 # hkem_roundtrip
 add_executable(test_hkem_roundtrip tests/test_hkem_roundtrip.c)
@@ -82,6 +90,13 @@ endif()
 add_executable(bench_hkem bench/bench_hkem.c)
 target_link_libraries(bench_hkem PRIVATE hkem)
 
+# mlkem tests
+
+add_executable(test_mlkem_fq tests/test_mlkem_fq.c)
+target_include_directories(test_mlkem_fq PRIVATE src/mlkem)
+target_link_libraries(test_mlkem_fq PRIVATE mlkem)
+add_test(NAME mlkem_fq COMMAND test_mlkem_fq)
+
 # Lint targets (QUAL-06, QUAL-07)
 find_program(CPPCHECK_EXE cppcheck)
 find_program(CLANG_TIDY_EXE clang-tidy)
@@ -107,11 +122,13 @@ set(TIDY_SOURCES
     ${CMAKE_SOURCE_DIR}/tests/test_hkem_vectors.c
     ${CMAKE_SOURCE_DIR}/tests/test_hkem_tamper.c
     ${CMAKE_SOURCE_DIR}/tests/test_hkem_alias.c
-    ${CMAKE_SOURCE_DIR}/bench/bench_hkem.c)
+    ${CMAKE_SOURCE_DIR}/bench/bench_hkem.c
+    ${CMAKE_SOURCE_DIR}/tests/test_mlkem_fq.c)
 
 if(CPPCHECK_EXE AND MISRA_SOURCES)
   file(WRITE ${CMAKE_BINARY_DIR}/misra.json
-    "{\"script\": \"misra.py\", \"args\": [\"--rule-texts=${MISRA_RULE_TEXTS}\"]}\n")
+    "{\"script\": \"misra.py\", "
+    "\"args\": [\"--rule-texts=${MISRA_RULE_TEXTS}\"]}\n")
   add_custom_target(misra
     COMMAND ${CPPCHECK_EXE} --std=c11 --enable=style --max-configs=1
             --error-exitcode=1 --inline-suppr
@@ -119,6 +136,7 @@ if(CPPCHECK_EXE AND MISRA_SOURCES)
             --suppress=*:*/oqs/include/*
             --suppress=*:${OPENSSL_INCLUDE_DIR}/*
             -I ${CMAKE_SOURCE_DIR}/include ${OQS_INC}
+            -I ${CMAKE_SOURCE_DIR}/src/mlkem
             -I ${OPENSSL_INCLUDE_DIR} ${MISRA_SOURCES}
     COMMAND_EXPAND_LISTS VERBATIM)
 endif()
