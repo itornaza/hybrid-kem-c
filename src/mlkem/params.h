@@ -22,9 +22,15 @@
 #define HKC_MLKEM_DU                10U
 #define HKC_MLKEM_DV                4U
 
-_Static_assert(HKC_MLKEM_EKBYTES == ((384 * HKC_MLKEM_K) + 32), "ek size");
-_Static_assert(HKC_MLKEM_DKBYTES == ((768 * HKC_MLKEM_K) + 96), "dk size");
-_Static_assert(HKC_MLKEM_CTBYTES == (32 * ((HKC_MLKEM_DU * HKC_MLKEM_K) +
+#ifndef HKC_MLKEM_CTBARRIER
+/* Beg compiler to avoid branching on a mask for optimisation */
+/* cppcheck-suppress misra-c2012-17.3 */
+#define HKC_MLKEM_CTBARRIER(x) __asm__ volatile("" : "+r"(x) : : "memory")
+#endif /* HKC_MLKEM_CTBARRIER */
+
+_Static_assert(HKC_MLKEM_EKBYTES == ((384U * HKC_MLKEM_K) + 32U), "ek size");
+_Static_assert(HKC_MLKEM_DKBYTES == ((768U * HKC_MLKEM_K) + 96U), "dk size");
+_Static_assert(HKC_MLKEM_CTBYTES == (32U * ((HKC_MLKEM_DU * HKC_MLKEM_K) +
                 HKC_MLKEM_DV)), "ct size");
 
 #endif /* HKC_MLKEM_PARAMS_H */
