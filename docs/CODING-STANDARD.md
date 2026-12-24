@@ -21,7 +21,7 @@ This document supports requirements QUAL-06 to QUAL-08 and SEC-09 in [SRS.md](SR
 | In scope | From |
 |---|---|
 | The library source files and the public header `hkem.h` (M1) | M1 |
-| The educational ML-KEM-768 (Module-Lattice-Based Key-Encapsulation Mechanism) source files | M2 |
+| The educational ML-KEM-768 (Module-Lattice-Based Key-Encapsulation Mechanism) source files in `src/mlkem/` and its public header `include/mlkem.h` | M2 |
 | (Optional) Code written for the M6 board port, excluding the board vendor's libraries | M6 |
 
 Out of scope:
