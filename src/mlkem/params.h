@@ -23,8 +23,7 @@
 #define HKC_MLKEM_DV                4U
 
 #ifndef HKC_MLKEM_CTBARRIER
-/* Beg compiler to avoid branching on a mask for optimisation */
-/* cppcheck-suppress misra-c2012-17.3 */
+/* DV-06: asm barrier hides the mask so the select stays branch-free */
 #define HKC_MLKEM_CTBARRIER(x) __asm__ volatile("" : "+r"(x) : : "memory")
 #endif /* HKC_MLKEM_CTBARRIER */
 

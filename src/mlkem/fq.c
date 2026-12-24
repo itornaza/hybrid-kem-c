@@ -62,6 +62,9 @@ static uint16_t fq_csubq(uint32_t r)
 {
     uint32_t t = r - HKC_MLKEM_Q;   /* underflow if r < q */
     uint32_t mask = 0U - (t >> 31); /* 0xFFFFFFFF if underflowed, else 0 */
+
+    /* DV-06 */
+    /* cppcheck-suppress misra-c2012-17.3 */
     HKC_MLKEM_CTBARRIER(mask);
     t += mask & HKC_MLKEM_Q;        /* add q back only on underflow */
     return (uint16_t)t;
