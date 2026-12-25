@@ -19,7 +19,7 @@ In scope: the X-Wing library in `include/` and `src/`, for example wrong
 outputs, secrets that are not wiped, or memory-safety bugs.
 
 Out of scope: the test programs in `tests/`, and the educational ML-KEM-768,
-which is not constant-time and not for production use (see
+which is labelled "educational; written to be constant-time at the source level (branch-free, no secret-dependent indexing or division), not verified (SEC-10 ctgrind still to do), not for production" (see
 [README.md](README.md)).
 
 This library has not had an independent security audit.

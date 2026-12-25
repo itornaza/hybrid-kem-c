@@ -26,7 +26,7 @@ Requirements are in [SRS.md](SRS.md), interfaces in [ICD.md](ICD.md), verificati
 
 **SC1. Using the library in a C program.** A developer links `hybrid-kem-c`, liboqs and OpenSSL. The receiver calls `hkem_keygen` and publishes the 1216-byte public key. The sender calls `hkem_encaps` with it and sends back the 1120-byte ciphertext. The receiver calls `hkem_decaps` with its 32-byte secret seed and gets the same 32-byte shared secret, which the application feeds into its own key derivation. Transport and authentication of the keys are up to the application.
 
-**SC2. A learner stepping through the from-scratch ML-KEM.** A learner builds the educational ML-KEM-768, runs it with seeded inputs from the NIST (National Institute of Standards and Technology) ACVP (Automated Cryptographic Validation Protocol) test vectors ([S5](SOURCES.md#s5)), and steps through key generation, encapsulation and decapsulation in a debugger, matching each function to its FIPS 203 algorithm. The README states plainly that this code is not constant-time and not for production.
+**SC2. A learner stepping through the from-scratch ML-KEM.** A learner builds the educational ML-KEM-768, runs it with seeded inputs from the NIST (National Institute of Standards and Technology) ACVP (Automated Cryptographic Validation Protocol) test vectors ([S5](SOURCES.md#s5)), and steps through key generation, encapsulation and decapsulation in a debugger, matching each function to its FIPS 203 algorithm. The README states plainly that this code is labelled "educational; written to be constant-time at the source level (branch-free, no secret-dependent indexing or division), not verified (SEC-10 ctgrind still to do), not for production".
 
 **SC3. Interop testing against OpenSSL and wolfSSL.** A tester runs the derandomized entry points with fixed seeds and checks the outputs against the X-Wing draft's test vectors ([S1](SOURCES.md#s1)), and runs the ML-KEM-768 cross-checks in both directions against liboqs, OpenSSL 3.5's native ML-KEM and wolfSSL's ML-KEM.
 
@@ -57,7 +57,7 @@ RNG = random number generator. SHA3-256 and SHAKE256 are from the Secure Hash Al
 
 ## 6. Out of scope
 
-- Production use of the educational ML-KEM-768, which is not constant-time and not hardened.
+- Production use of the educational ML-KEM-768, which is written to be constant-time at the source level but is not verified and not hardened.
 - Authentication and signatures (this is a KEM only), and transport protocols.
 - Side-channel resistance of the underlying libraries, and a full statistical timing harness (dudect), disassembly checks, and the Valgrind ctgrind check on macOS.
 - Other ML-KEM parameter sets, ML-DSA (Module-Lattice-Based Digital Signature Algorithm) and performance optimisation.

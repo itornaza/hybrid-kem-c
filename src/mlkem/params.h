@@ -1,7 +1,7 @@
 /*
  * params.h
  *
- * ML-KEM-768 parameters as defined in FIPS-203.
+ * ML-KEM-768 parameters as defined in FIPS 203.
  *
  * Implements: EDU-01
  *

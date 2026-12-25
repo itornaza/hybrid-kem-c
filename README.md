@@ -17,7 +17,7 @@ X-Wing sizes, in bytes:
 The project has three parts:
 
 - an X-Wing library built on liboqs and OpenSSL 3.5, with a small, fixed-size C API;
-- a from-scratch, educational ML-KEM-768 written to be read alongside FIPS 203 ([S2](docs/SOURCES.md#s2)) (not constant-time, not for production);
+- a from-scratch, educational ML-KEM-768 written to be read alongside FIPS 203 ([S2](docs/SOURCES.md#s2)) (educational; written to be constant-time at the source level (branch-free, no secret-dependent indexing or division), not verified (SEC-10 ctgrind still to do), not for production);
 - an optional port to an RP2350-class microcontroller board, talking to a host over USB serial.
 
 ## Build and run
@@ -115,7 +115,7 @@ The draft claims that X-Wing satisfies MAL-BIND-K-PK and MAL-BIND-K-CT, and list
 
 The library's own code does not branch on secret data or use it to index memory. It wipes secrets with `OQS_MEM_cleanse` or `OPENSSL_cleanse` on every exit path ([SRS.md](docs/SRS.md) SEC-02, SEC-08 and SEC-09). For `hkem_decaps`, this is checked in CI with Valgrind (ctgrind) at `-O2` on all four compilers ([SRS.md](docs/SRS.md) SEC-10).
 
-**The educational ML-KEM-768 (M2) is not constant-time.** It is written to be read alongside FIPS 203 ([S2](docs/SOURCES.md#s2)) and is not for production use ([SRS.md](docs/SRS.md) SEC-07).
+**The educational ML-KEM-768 (M2) is labelled "educational; written to be constant-time at the source level (branch-free, no secret-dependent indexing or division), not verified (SEC-10 ctgrind still to do), not for production".** It is written to be read alongside FIPS 203 ([S2](docs/SOURCES.md#s2)) ([SRS.md](docs/SRS.md) SEC-07).
 
 ### Documented difference from the draft
 

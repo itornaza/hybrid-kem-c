@@ -1,8 +1,10 @@
 /*
  * mlkem.h
  *
- * An educational, not constant-time ML-KEM-768 implementation following
- * FIPS-203 closely.
+ * An educational ML-KEM-768 implementation following FIPS 203 closely.
+ * Written to be constant-time at the source level (branch-free, no
+ * secret-dependent indexing or division), not verified (SEC-10 ctgrind still
+ * to do), not for production.
  * All functions return HKC_MLKEM_OK (0) on success or a negative
  * HKC_MLKEM_ERR_* code.
  *
