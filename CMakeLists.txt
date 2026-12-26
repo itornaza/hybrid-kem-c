@@ -20,7 +20,7 @@ target_include_directories(hkem PUBLIC include)
 target_link_libraries(hkem PUBLIC OQS::oqs OpenSSL::Crypto)
 
 # mlkem library (educational ML-KEM-768)
-add_library(mlkem STATIC src/mlkem/fq.c)
+add_library(mlkem STATIC src/mlkem/fq.c src/mlkem/ntt.c)
 target_include_directories(mlkem PUBLIC include PRIVATE src/mlkem)
 
 # Shared test helpers, compiled once
@@ -92,10 +92,17 @@ target_link_libraries(bench_hkem PRIVATE hkem)
 
 # mlkem tests
 
+# mlkem_fq
 add_executable(test_mlkem_fq tests/test_mlkem_fq.c)
 target_include_directories(test_mlkem_fq PRIVATE src/mlkem)
 target_link_libraries(test_mlkem_fq PRIVATE mlkem)
 add_test(NAME mlkem_fq COMMAND test_mlkem_fq)
+
+# mlkem_ntt
+add_executable(test_mlkem_ntt tests/test_mlkem_ntt.c)
+target_include_directories(test_mlkem_ntt PRIVATE src/mlkem)
+target_link_libraries(test_mlkem_ntt PRIVATE mlkem)
+add_test(NAME mlkem_ntt COMMAND test_mlkem_ntt)
 
 # Lint targets (QUAL-06, QUAL-07)
 find_program(CPPCHECK_EXE cppcheck)
@@ -123,7 +130,8 @@ set(TIDY_SOURCES
     ${CMAKE_SOURCE_DIR}/tests/test_hkem_tamper.c
     ${CMAKE_SOURCE_DIR}/tests/test_hkem_alias.c
     ${CMAKE_SOURCE_DIR}/bench/bench_hkem.c
-    ${CMAKE_SOURCE_DIR}/tests/test_mlkem_fq.c)
+    ${CMAKE_SOURCE_DIR}/tests/test_mlkem_fq.c
+    ${CMAKE_SOURCE_DIR}/tests/test_mlkem_ntt.c)
 
 if(CPPCHECK_EXE AND MISRA_SOURCES)
   file(WRITE ${CMAKE_BINARY_DIR}/misra.json
