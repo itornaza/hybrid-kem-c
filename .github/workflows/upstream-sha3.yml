@@ -1,0 +1,30 @@
+name: Upstream sha3.cpp watch
+
+on:
+  schedule:
+    - cron: "0 6 1 * *"   # 06:00 UTC on the 1st of every month
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CORE_PIN: bdb8eadcdc193f398ebad83911d3297b5257e721
+  CORE_RAW: https://raw.githubusercontent.com/bitcoin/bitcoin
+
+jobs:
+  compare:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Fetch pinned and master sha3.cpp
+        run: |
+          curl -fsSL -o pinned.cpp "$CORE_RAW/$CORE_PIN/src/crypto/sha3.cpp"
+          curl -fsSL -o master.cpp "$CORE_RAW/master/src/crypto/sha3.cpp"
+      - name: Compare
+        run: |
+          sha256sum pinned.cpp master.cpp
+          if ! cmp -s pinned.cpp master.cpp; then
+            echo "::error::Core src/crypto/sha3.cpp changed since $CORE_PIN"
+            diff -u pinned.cpp master.cpp || true
+            exit 1
+          fi
