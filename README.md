@@ -168,6 +168,7 @@ Pinned versions, re-checked at each milestone review:
 | Toolchain | CMake 4.5.1 (3.25+ required), Apple clang 21.0.0 (clang-2100.5.3.3), C11 | Versions as of the MR1 review |
 | cppcheck | 2.22.0, with the `misra.py` add-on ([S13](docs/SOURCES.md#s13)); run with `--std=c11` | MISRA C:2012 static analysis |
 | clang-tidy | LLVM 23.1.7 (Homebrew `llvm`) ([S14](docs/SOURCES.md#s14)) | SEI CERT C subset (`cert-*`), separate from MISRA |
+| Bitcoin Core `KeccakF` | ported from `src/crypto/sha3.cpp` at bdb8ead (MIT), watched monthly by `upstream-sha3.yml` | Keccak-f[1600] permutation in `mlkem` |
 
 Build flags: `-std=c11 -Wall -Wextra -Wpedantic -Werror`. The `asan` preset adds `-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer` in a Debug build.
 
@@ -177,10 +178,7 @@ Homebrew installs `llvm` keg-only, so `clang-tidy` is not on `PATH`. Point CMake
 
 All external sources are listed in [SOURCES.md](docs/SOURCES.md).
 
-## GenAI statement
-
-The README.md and systems engineering documents in docs/ (requirements, interface control, verification, etc) were drafted with the help of AI assistants (Grok), and reviewed, corrected and approved by me. All source code and tests were written by me. I only used AI assistants (Grok) to review my code, explain concepts and standards, and run shell commands, but not to write code. Funded work will follow the same rule.
-
 ## License
 
+`src/mlkem/keccak.c` is a C11 port of `KeccakF()` from Bitcoin Core (MIT, Copyright (c) 2020-present The Bitcoin Core developers); see its header.
 MIT. See [LICENSE](LICENSE). Copyright (c) 2026 ion-.
