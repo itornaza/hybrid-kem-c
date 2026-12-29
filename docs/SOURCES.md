@@ -203,3 +203,23 @@ https://github.com/agl/ctgrind
 Valgrind, *Memcheck: a memory error detector*, section 4.7, "Client Requests". `VALGRIND_MAKE_MEM_UNDEFINED` marks an address range as accessible but containing undefined data.
 
 https://valgrind.org/docs/manual/mc-manual.html
+
+## Further sources
+
+<a id="s24"></a>
+
+### [S24] Bitcoin Core sha3.cpp
+
+The Bitcoin Core developers, Bitcoin Core `src/crypto/sha3.cpp`, and the Keccak test in `src/test/crypto_tests.cpp`, commit bdb8eadcdc193f398ebad83911d3297b5257e721. MIT licence, Copyright (c) 2020-present The Bitcoin Core developers. The `sha3.cpp` file is based on Markku-Juhani O. Saarinen's tiny_sha3.
+
+https://github.com/bitcoin/bitcoin/blob/bdb8eadcdc193f398ebad83911d3297b5257e721/src/crypto/sha3.cpp
+
+https://github.com/bitcoin/bitcoin/blob/bdb8eadcdc193f398ebad83911d3297b5257e721/src/test/crypto_tests.cpp
+
+<a id="s25"></a>
+
+### [S25] NIST FIPS 202 example values
+
+NIST, *Example Values*, SHA3-256, SHA3-512, SHAKE128 and SHAKE256 examples for the empty message and a 1600-bit message.
+
+https://csrc.nist.gov/projects/cryptographic-standards-and-guidelines/example-values

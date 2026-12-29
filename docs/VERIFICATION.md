@@ -17,7 +17,8 @@ This plan states how each requirement in [SRS.md](SRS.md) (System Requirements S
 
 - Build: CMake, `-std=c11 -Wall -Wextra -Wpedantic -Werror`; the `asan` CMake preset (Debug build type) adds AddressSanitizer (ASan) and UndefinedBehaviorSanitizer (UBSan).
 - Continuous integration: GitHub Actions ([ci.yml](../.github/workflows/ci.yml)) runs the `all` and `asan` CMake workflows on Ubuntu 26.04 with a compiler matrix (clang 22, and GCC 13, 14 and 15) on every push and pull request to `master`. It builds the pinned OpenSSL and liboqs from source, checking the OpenSSL tarball's SHA-256 and the liboqs tag commit. LeakSanitizer runs here, because Apple clang on arm64 macOS does not support it. `misra` fails the run on un-suppressed findings (`--error-exitcode=1`); `tidy` findings are reported and checked at milestone reviews.
-- Pinned dependencies: liboqs (Open Quantum Safe) 0.16.0 ([S6](SOURCES.md#s6)), OpenSSL 3.5.10 ([S7](SOURCES.md#s7)), wolfSSL 5.9.4 ([S8](SOURCES.md#s8)), X-Wing draft -11 ([S1](SOURCES.md#s1)) (see [ICD.md](ICD.md) (Interface Control Document) section 6). [README.md](../README.md) records the compiler and tool versions.
+- Pinned dependencies: liboqs (Open Quantum Safe) 0.16.0 ([S6](SOURCES.md#s6)), OpenSSL 3.5.10 ([S7](SOURCES.md#s7)), wolfSSL 5.9.4 ([S8](SOURCES.md#s8)), X-Wing draft -11 ([S1](SOURCES.md#s1)), Bitcoin Core `src/crypto/sha3.cpp` at commit `bdb8eadcdc193f398ebad83911d3297b5257e721` ([S24](SOURCES.md#s24); source of the `src/mlkem/keccak.c` port) (see [ICD.md](ICD.md) (Interface Control Document) section 6). [README.md](../README.md) records the compiler and tool versions.
+- Supply-chain control: [upstream-sha3.yml](../.github/workflows/upstream-sha3.yml) runs on the 1st of every month at 06:00 UTC (Coordinated Universal Time) and on manual dispatch. It compares Bitcoin Core `src/crypto/sha3.cpp` on `master` with the same file at the pinned commit `bdb8eadcdc193f398ebad83911d3297b5257e721` and fails if they differ ([RISKS.md](RISKS.md) RK-03).
 - Static analysis tool versions (cppcheck and clang-tidy) are recorded in [README.md](../README.md) at each milestone review, like the other pins.
 
 ### 2.1 Static analysis and coding-standard checks
@@ -45,6 +46,7 @@ Notes:
 - **ACVP**: the National Institute of Standards and Technology (NIST) Automated Cryptographic Validation Protocol (ACVP) ML-KEM (Module-Lattice-Based Key-Encapsulation Mechanism) keyGen and encapDecap JSON (JavaScript Object Notation) files for FIPS 203 (Federal Information Processing Standard 203), from [S5](SOURCES.md#s5). Used for EDU-03 and EDU-04.
 - **X-Wing -11 Appendix C**: three vectors (seed, sk, pk, eseed, ct, ss) in draft-connolly-cfrg-xwing-kem-11 ([S1](SOURCES.md#s1)). The draft marks them "TODO: replace" (they are to be replaced by vectors that reuse ML-KEM and X25519 values); they are usable for -11 and are re-checked if the pinned revision changes. Used for FR-10.
 - **Cross-implementation checks**: liboqs ([S6](SOURCES.md#s6)), OpenSSL 3.5 native ML-KEM ([S7](SOURCES.md#s7)) and wolfSSL ML-KEM ([S8](SOURCES.md#s8)), used where no published vector applies (FR-04, EDU-05 to EDU-07).
+- **FIPS 202 examples**: NIST example values for SHA3-256, SHA3-512, SHAKE128 and SHAKE256 ([S25](SOURCES.md#s25)), and Bitcoin Core's Keccak permutation test ([S24](SOURCES.md#s24)). Used for EDU-01 (partial).
 
 ## 4. Traceability matrix
 
@@ -93,7 +95,7 @@ All statuses are Planned until evidence is recorded at the milestone review.
 | QUAL-06 | MISRA C:2012 (Amendments 1 and 2): findings fixed or deviated | M1 | A, I | `misra` target clean with `--error-exitcode=1 --inline-suppr` (c898bd1); inspection checklist reviewed for `src/hkem.c`; DV-04 and DV-05 approved at MR1 (17 Dec 2026) in [CODING-STANDARD.md](CODING-STANDARD.md) (M2 at MR2, M6 at MR6), MR1 (commit 47cd654) | Verified |
 | QUAL-07 | `misra` and `tidy` targets clean; tool versions pinned | M1 | T | `misra` and `tidy` targets exit 0 on macOS and Ubuntu 24.04 CI; tool versions pinned in [README.md](../README.md) (MR1), MR1 (commit 47cd654) | Verified |
 | QUAL-08 | No MISRA rule texts in the repository | M1 | I | `git ls-files` and document review confirm no MISRA headline file or rule texts in the repository, MR1 (commit 47cd654) | Verified |
-| EDU-01 | FIPS 203 ML-KEM-768 with input checks | M2 | T | ACVP runs plus invalid-key tests (sections 7.2, 7.3) | Planned |
+| EDU-01 | FIPS 203 ML-KEM-768 with input checks | M2 | T | ACVP runs plus invalid-key tests (sections 7.2, 7.3). Keccak and FIPS 202 (partial): `tests/test_mlkem_fips202.c` (CTest `mlkem_fips202`) checks NIST FIPS 202 example values ([S25](SOURCES.md#s25)) for SHA3-256, SHA3-512, SHAKE128 and SHAKE256, with additional `abc` values computed by Python hashlib as a cross-check; compares incremental SHAKE128 absorption in two parts and squeezing in 3-byte steps with OpenSSL; and runs Bitcoin Core's Keccak permutation test ([S24](SOURCES.md#s24)). Passed in the `default` and `asan` presets in local runs on 29 Dec 2026 | Planned |
 | EDU-02 | Seeded entry points | M2 | T | Seeded ACVP runs | Planned |
 | EDU-03 | ACVP keyGen vectors | M2 | T | All keyGen vectors pass | Planned |
 | EDU-04 | ACVP encapDecap vectors | M2 | T | All encapDecap vectors pass | Planned |
