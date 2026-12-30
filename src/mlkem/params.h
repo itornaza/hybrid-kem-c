@@ -14,13 +14,13 @@
 
 #include "mlkem.h"
 
-#define HKC_MLKEM_N                 256U
-#define HKC_MLKEM_Q                 3329U
-#define HKC_MLKEM_K                 3U
-#define HKC_MLKEM_ETA1              2U
-#define HKC_MLKEM_ETA2              2U
-#define HKC_MLKEM_DU                10U
-#define HKC_MLKEM_DV                4U
+#define HKC_MLKEM_N     256U
+#define HKC_MLKEM_Q     3329U
+#define HKC_MLKEM_K     3U
+#define HKC_MLKEM_ETA1  2U
+#define HKC_MLKEM_ETA2  2U
+#define HKC_MLKEM_DU    10U
+#define HKC_MLKEM_DV    4U
 
 #ifndef HKC_MLKEM_CTBARRIER
 /* DV-06: asm barrier hides the mask so the select stays branch-free */
