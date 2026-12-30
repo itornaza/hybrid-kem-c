@@ -20,11 +20,13 @@ target_include_directories(hkem PUBLIC include)
 target_link_libraries(hkem PUBLIC OQS::oqs OpenSSL::Crypto)
 
 # mlkem library (ML-KEM-768)
-add_library(mlkem STATIC 
+add_library(mlkem STATIC
     src/mlkem/fq.c
     src/mlkem/ntt.c
     src/mlkem/keccak.c
     src/mlkem/fips202.c
+    src/mlkem/sample.c
+    src/mlkem/encode.c
 )
 target_include_directories(mlkem PUBLIC include PRIVATE src/mlkem)
 
@@ -112,9 +114,26 @@ add_test(NAME mlkem_ntt COMMAND test_mlkem_ntt)
 # mlkem_fips202
 add_executable(test_mlkem_fips202 tests/test_mlkem_fips202.c)
 target_include_directories(test_mlkem_fips202 PRIVATE src/mlkem)
-target_link_libraries(test_mlkem_fips202 PRIVATE mlkem)
 target_link_libraries(test_mlkem_fips202 PRIVATE mlkem OpenSSL::Crypto)
 add_test(NAME mlkem_fips202 COMMAND test_mlkem_fips202)
+
+# mlkem_convert
+add_executable(test_mlkem_convert tests/test_mlkem_convert.c)
+target_include_directories(test_mlkem_convert PRIVATE src/mlkem)
+target_link_libraries(test_mlkem_convert PRIVATE mlkem)
+add_test(NAME mlkem_convert COMMAND test_mlkem_convert)
+
+# mlkem_sample
+add_executable(test_mlkem_sample tests/test_mlkem_sample.c)
+target_include_directories(test_mlkem_sample PRIVATE src/mlkem)
+target_link_libraries(test_mlkem_sample PRIVATE mlkem)
+add_test(NAME mlkem_sample COMMAND test_mlkem_sample)
+
+# mlkem_encode
+add_executable(test_mlkem_encode tests/test_mlkem_encode.c)
+target_include_directories(test_mlkem_encode PRIVATE src/mlkem)
+target_link_libraries(test_mlkem_encode PRIVATE mlkem)
+add_test(NAME mlkem_encode COMMAND test_mlkem_encode)
 
 # Lint targets (QUAL-06, QUAL-07)
 find_program(CPPCHECK_EXE cppcheck)
@@ -132,6 +151,8 @@ set(MISRA_SOURCES
     # ${CMAKE_SOURCE_DIR}/src/mlkem/ntt.c
     # ${CMAKE_SOURCE_DIR}/src/mlkem/keccak.c
     # ${CMAKE_SOURCE_DIR}/src/mlkem/fips202.c
+    # ${CMAKE_SOURCE_DIR}/src/mlkem/sample.c
+    # ${CMAKE_SOURCE_DIR}/src/mlkem/encode.c
 )
 
 # clang-tidy cert-*: tests
@@ -151,6 +172,9 @@ set(TIDY_SOURCES
     ${CMAKE_SOURCE_DIR}/tests/test_mlkem_fq.c
     ${CMAKE_SOURCE_DIR}/tests/test_mlkem_ntt.c
     ${CMAKE_SOURCE_DIR}/tests/test_mlkem_fips202.c
+    ${CMAKE_SOURCE_DIR}/tests/test_mlkem_convert.c
+    ${CMAKE_SOURCE_DIR}/tests/test_mlkem_sample.c
+    ${CMAKE_SOURCE_DIR}/tests/test_mlkem_encode.c
 )
 
 if(CPPCHECK_EXE AND MISRA_SOURCES)
