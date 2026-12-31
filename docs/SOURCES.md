@@ -223,3 +223,13 @@ https://github.com/bitcoin/bitcoin/blob/bdb8eadcdc193f398ebad83911d3297b5257e721
 NIST, *Example Values*, SHA3-256, SHA3-512, SHAKE128 and SHAKE256 examples for the empty message and a 1600-bit message.
 
 https://csrc.nist.gov/projects/cryptographic-standards-and-guidelines/example-values
+
+<a id="s26"></a>
+
+### [S26] NIST cryptographic algorithm transition status
+
+NIST, *Cryptographic Algorithm Transition Timelines*, status of each NIST-approved algorithm by parameter set and use, last updated 30 Dec 2026. Its statuses and dates supersede SP 800-131A and NIST IR 8547. Announced in *Accelerating Cryptographic Algorithm Transition Timelines*, NIST CSRC news, 30 Dec 2026.
+
+https://csrc.nist.gov/projects/crypto-transitions/timelines
+
+https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition

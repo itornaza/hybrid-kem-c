@@ -92,6 +92,12 @@ Coding standard: the project follows MISRA C:2012 (Amendments 1 and 2) as its co
 - **Lack of authentication.** X-Wing is not an authenticated KEM (draft sections 1.4 and 5.6). It does not prove who holds a public key or who sent a ciphertext. The surrounding protocol must defend against an active man-in-the-middle, for example with signatures or certificates.
 - **Side channels in the underlying libraries.** `hybrid-kem-c` relies on liboqs and OpenSSL for every operation on secret data and adds no countermeasures of its own. Timing, power and fault attacks on those libraries are out of scope. Their documented status is in the table below.
 
+### Why keep X25519 after NIST's December 2026 deprecation
+
+On 30 Dec 2026 NIST deprecated elliptic-curve cryptography on curves smaller than 384 bits, including P-256 and Ed25519, and disallows it from 1 Jan 2028 ([S26](docs/SOURCES.md#s26)). X25519 is not listed on NIST's status page, but it is a curve of the same size, so `hybrid-kem-c` treats it as covered by that deprecation.
+
+The hybrid design still holds. The same page says that once a classical key-establishment scheme is disallowed, it "can still be one input to an approved composite (hybrid) key-establishment technique, such as one that combines it with ML-KEM, as long as another input comes from an approved key-establishment scheme". NIST writes that note for its own ECDH and RSA schemes. In X-Wing, ML-KEM-768 (FIPS 203, NIST's recommended default parameter set) carries the post-quantum security, and X25519 is a hedge against an implementation flaw or an unexpected cryptanalytic result in ML-KEM-768 ([S1](docs/SOURCES.md#s1)). `hybrid-kem-c` makes no FIPS 140 validation or NIST approval claim.
+
 ### Why the combiner hashes ct_X and pk_X but not ct_M
 
 The shared secret is SHA3-256(ss_M || ss_X || ct_X || pk_X || XWingLabel) ([ICD.md](docs/ICD.md) section 4.5). The combiner hashes the X25519 ciphertext and public key, as the draft specifies. The ML-KEM-768 ciphertext ct_M is left out by the draft's design (sections 1.2 and 6). The draft's security analysis relies on the specifics of ML-KEM-768's Fujisaki-Okamoto (FO) transform, and states that leaving out the post-quantum ciphertext is not known to be safe in general, so the combiner is not assumed to be secure with other KEMs. Leaving ct_M out also saves hashing 1088 bytes. This is not a binding claim: binding is covered below.
