@@ -24,4 +24,7 @@ uint16_t hkc_mlkem_fq_sub(uint16_t a, uint16_t b);
 /* Multiply modulo q */
 uint16_t hkc_mlkem_fq_mul(uint16_t a, uint16_t b);
 
+/* Conditionally subtract q: [0, 2q) -> [0, q), constant time */
+uint16_t hkc_mlkem_fq_csubq(uint32_t r);
+
 #endif /* HKC_MLKEM_FQ_H */

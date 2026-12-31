@@ -20,9 +20,6 @@
 _Static_assert(HKC_MLKEM_BARRETT_M == (((uint64_t)1U << HKC_MLKEM_BARRETT_SHIFT)
                                         / HKC_MLKEM_Q), "Barrett m");
 
-/* Conditionally subtract q: [0, 2q) -> [0, q) */
-static uint16_t fq_csubq(uint32_t r);
-
 /*
  * Barrett reduction: [0, 2^32) -> [0, q)
  *
@@ -43,13 +40,13 @@ static uint16_t fq_barrett(uint32_t r);
 uint16_t hkc_mlkem_fq_add(uint16_t a, uint16_t b)
 {
     uint32_t r = (uint32_t)a + (uint32_t)b;
-    return fq_csubq(r);
+    return hkc_mlkem_fq_csubq(r);
 }
 
 uint16_t hkc_mlkem_fq_sub(uint16_t a, uint16_t b)
 {
     uint32_t r = ((uint32_t)a + HKC_MLKEM_Q) - (uint32_t)b;
-    return fq_csubq(r);
+    return hkc_mlkem_fq_csubq(r);
 }
 
 uint16_t hkc_mlkem_fq_mul(uint16_t a, uint16_t b)
@@ -58,7 +55,7 @@ uint16_t hkc_mlkem_fq_mul(uint16_t a, uint16_t b)
     return fq_barrett(r);
 }
 
-static uint16_t fq_csubq(uint32_t r)
+uint16_t hkc_mlkem_fq_csubq(uint32_t r)
 {
     uint32_t t = r - HKC_MLKEM_Q;   /* underflow if r < q */
     uint32_t mask = 0U - (t >> 31); /* 0xFFFFFFFF if underflowed, else 0 */
@@ -75,5 +72,5 @@ static uint16_t fq_barrett(uint32_t r)
     uint32_t t = (uint32_t)(((uint64_t)r * HKC_MLKEM_BARRETT_M)
                   >> HKC_MLKEM_BARRETT_SHIFT);
     uint32_t x = r - (t * HKC_MLKEM_Q);
-    return fq_csubq(x);
+    return hkc_mlkem_fq_csubq(x);
 }

@@ -54,5 +54,17 @@ int main(void)
         }
     }
 
+    /* Check conditional subtraction */
+    for (uint32_t r = 0U; (rc == 0) && (r < (2U * HKC_MLKEM_Q)); r++) {
+        uint16_t x = hkc_mlkem_fq_csubq(r);
+        uint32_t y = r % HKC_MLKEM_Q;
+        if ((uint32_t)x != y) {
+            rc = 1;
+            (void)fprintf(stderr, "fq_csubq(%" PRIu32 "): got %"
+                PRIu32 ", expected %" PRIu32 "\n",
+                r, (uint32_t)x, y);
+        }
+    }
+
     return rc;
 }
