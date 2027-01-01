@@ -16,7 +16,6 @@
 #include "fq.h"
 #include "encode.h"
 #include "convert.h"
-#include "params.h"
 
 void hkc_mlkem_byte_encode(uint8_t *b, const uint16_t f[HKC_MLKEM_N],
                            unsigned int d)
